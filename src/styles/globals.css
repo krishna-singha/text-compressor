@@ -1,0 +1,66 @@
+@import "tailwindcss";
+
+:root {
+  --bg-primary: #212121;
+  --bg-secondary: #303030;
+  --bg-tertiary: #414141;
+  --bg-scrim: #0d0d0d80;
+  --bg-elevated-primary: #303030;
+  --bg-elevated-secondary: #181818;
+  --bg-status-warning: #4a2206;
+  --bg-status-error: #4d100e;
+  --border-default: #ffffff26;
+  --border-heavy: #fff3;
+  --border-light: #ffffff0d;
+  --border-status-warning: #4a2206;
+  --border-status-error: #4d100e;
+  --text-primary: #fff;
+  --text-secondary: #f3f3f3;
+  --text-tertiary: #afafaf;
+  --text-inverted: #0d0d0d;
+  --text-inverted-static: #fff;
+  --text-accent: #66b5ff;
+  --text-status-warning: #ff9e6c;
+  --text-status-error: #ff8583;
+
+  --font-noto-sans: var(--font-noto-sans);
+}
+
+@theme inline {
+  --color-background: var(--bg-primary);
+  --color-background-secondary: var(--bg-secondary);
+  --color-background-tertiary: var(--bg-tertiary);
+  --color-background-scrim: var(--bg-scrim);
+  --color-background-elevated-primary: var(--bg-elevated-primary);
+  --color-background-elevated-secondary: var(--bg-elevated-secondary);
+  --color-background-status-warning: var(--bg-status-warning);
+  --color-background-status-error: var(--bg-status-error);
+  
+  --color-text-primary: var(--text-primary);
+  --color-text-secondary: var(--text-secondary);
+  --color-text-tertiary: var(--text-tertiary);
+  --color-text-inverted: var(--text-inverted);
+  --color-text-inverted-static: var(--text-inverted-static);
+  --color-text-accent: var(--text-accent);
+  --color-text-status-warning: var(--text-status-warning);
+  --color-text-status-error: var(--text-status-error);
+
+  --color-border-default: var(--border-default);
+  --color-border-heavy: var(--border-heavy);
+  --color-border-light: var(--border-light);
+  --color-border-status-warning: var(--border-status-warning);
+  --color-border-status-error: var(--border-status-error);
+
+  --font-sans: Arial, Helvetica, sans-serif;
+   
+}
+
+body {
+  background: var(--bg-primary);
+  color: var(--text-secondary);
+  border-color: var(--border-default);
+  font-family: var(--font-sans);
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  font-family: var(--font-noto-sans);
+}
