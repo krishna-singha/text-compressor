@@ -1,157 +1,180 @@
 'use client';
-import React from 'react';
+import React, { useState } from 'react';
 import type { JSX } from 'react';
+import type { Node, PositionedNode, Props } from '@/types';
 
-type Node = {
-  char?: string;
-  freq: number;
-  left?: Node;
-  right?: Node;
-};
-
-type PositionedNode = Omit<Node, 'left' | 'right'> & {
-  x: number;
-  y: number;
-  left?: PositionedNode;
-  right?: PositionedNode;
-};
-
-type Props = {
-  root: Node;
-};
 
 const NODE_RADIUS = 20;
 const LEVEL_HEIGHT = 80;
 const MIN_WIDTH = 300;
 
-function assignPositions(node: Node, depth = 0, xOffset = { val: 0 }): PositionedNode {
+function assignPositions(node: Node, depth = 0, xOff = { val: 0 }): PositionedNode {
   if (!node.left && !node.right) {
-    const x = xOffset.val * 60 + 40;
+    const x = xOff.val * 60 + 40;
     const y = depth * LEVEL_HEIGHT + 40;
-    xOffset.val += 1;
+    xOff.val += 1;
     const { left, right, ...rest } = node;
     return { ...rest, x, y };
   }
 
-  const left = assignPositions(node.left!, depth + 1, xOffset);
-  const right = assignPositions(node.right!, depth + 1, xOffset);
+  const left = assignPositions(node.left!, depth + 1, xOff);
+  const right = assignPositions(node.right!, depth + 1, xOff);
   const x = (left.x + right.x) / 2;
   const y = depth * LEVEL_HEIGHT + 40;
 
   return { ...node, x, y, left, right };
 }
 
-function countLeaves(node: Node): number {
-  if (!node.left && !node.right) return 1;
-  return (node.left ? countLeaves(node.left) : 0) + (node.right ? countLeaves(node.right) : 0);
+const leafCount = (n: Node): number =>
+  !n.left && !n.right ? 1 : (n.left ? leafCount(n.left) : 0) + (n.right ? leafCount(n.right) : 0);
+
+const treeHeight = (n: Node): number =>
+  !n.left && !n.right ? 1 : 1 + Math.max(n.left ? treeHeight(n.left) : 0, n.right ? treeHeight(n.right) : 0);
+
+const edgeKey = (a: PositionedNode, b: PositionedNode) => `${a.x},${a.y}-${b.x},${b.y}`;
+
+function collectPath(root: PositionedNode, target: PositionedNode, set: Set<string>): boolean {
+  if (root === target) return true;
+
+  if (root.left && collectPath(root.left, target, set)) {
+    set.add(edgeKey(root, root.left));
+    return true;
+  }
+  if (root.right && collectPath(root.right, target, set)) {
+    set.add(edgeKey(root, root.right));
+    return true;
+  }
+  return false;
 }
-
-function getTreeWidth(root: Node): number {
-  const leafCount = countLeaves(root);
-  return Math.max(MIN_WIDTH, leafCount * 64);
-}
-
-function getTreeHeight(node: Node): number {
-  if (!node.left && !node.right) return 1;
-  return 1 + Math.max(
-    node.left ? getTreeHeight(node.left) : 0,
-    node.right ? getTreeHeight(node.right) : 0
-  );
-}
-
-const renderEdges = (node: PositionedNode): JSX.Element[] => {
-  const lines: JSX.Element[] = [];
-
-  const draw = (n: PositionedNode) => {
-    if (n.left) {
-      lines.push(
-        <g key={`edge-${n.x}-${n.left.x}`}>
-          <line x1={n.x} y1={n.y} x2={n.left.x} y2={n.left.y} stroke="#888" />
-          <text
-            x={(n.x + n.left.x) / 2 - 12}
-            y={(n.y + n.left.y) / 2 - 5}
-            fontSize={12}
-            fill="#fff"
-            fontWeight="bold"
-            fontFamily="monospace"
-          >0</text>
-        </g>
-      );
-      draw(n.left);
-    }
-    if (n.right) {
-      lines.push(
-        <g key={`edge-${n.x}-${n.right.x}`}>
-          <line x1={n.x} y1={n.y} x2={n.right.x} y2={n.right.y} stroke="#888" />
-          <text
-            x={(n.x + n.right.x) / 2 + 8}
-            y={(n.y + n.right.y) / 2 - 5}
-            fontSize={12}
-            fill="#fff"
-            fontWeight="bold"
-            fontFamily="monospace"
-          >1</text>
-        </g>
-      );
-      draw(n.right);
-    }
-  };
-
-  draw(node);
-  return lines;
-};
-
-const renderNodes = (node: PositionedNode, root: PositionedNode): JSX.Element[] => {
-  const nodes: JSX.Element[] = [];
-
-  const draw = (n: PositionedNode) => {
-    const isRoot = n === root;
-    nodes.push(
-      <g key={`node-${n.x}-${n.y}`}>
-        <circle
-          cx={n.x}
-          cy={n.y}
-          r={NODE_RADIUS}
-          fill={isRoot ? '#f59e0b' : n.char ? '#10b981' : '#3b82f6'}
-        >
-          <title>{n.char ? `${n.char}: ${n.freq}` : `Freq: ${n.freq}`}</title>
-        </circle>
-        <text
-          x={n.x}
-          y={n.y + 4}
-          textAnchor="middle"
-          fill="white"
-          fontSize="12"
-          fontFamily="monospace"
-        >
-          {n.char ?? n.freq}
-        </text>
-      </g>
-    );
-    if (n.left) draw(n.left);
-    if (n.right) draw(n.right);
-  };
-
-  draw(node);
-  return nodes;
-};
 
 const HuffmanTree: React.FC<Props> = ({ root }) => {
+  const [highlight, setHighlight] = useState<Set<string>>(new Set());
+
   const positionedRoot = assignPositions(root);
-  const svgWidth = getTreeWidth(root);
-  const svgHeight = getTreeHeight(root) * LEVEL_HEIGHT + 40;
+  const svgW = Math.max(MIN_WIDTH, leafCount(root) * 64);
+  const svgH = treeHeight(root) * LEVEL_HEIGHT + 40;
+
+  const renderEdges = (node: PositionedNode): JSX.Element[] => {
+    const out: JSX.Element[] = [];
+
+    const walk = (n: PositionedNode) => {
+      if (n.left) {
+        const key = edgeKey(n, n.left);
+        const active = highlight.has(key);
+        const midX = (n.x + n.left.x) / 2;
+        const midY = (n.y + n.left.y) / 2;
+
+        out.push(
+          <g key={key}>
+            <line
+              x1={n.x} y1={n.y} x2={n.left.x} y2={n.left.y}
+              stroke={active ? '#facc15' : '#888'}
+              strokeWidth={active ? 4 : 1.5}
+              style={active ? { filter: 'drop-shadow(0 0 6px #facc15)' } : {}}
+            />
+            <text
+              x={midX - 12} y={midY - 5}
+              fontSize={12}
+              fill={active ? '#facc15' : '#fff'}
+              fontWeight={active ? 'bolder' : 'bold'}
+              fontFamily="monospace"
+              style={active ? { filter: 'drop-shadow(0 0 4px #facc15)' } : {}}
+            >0</text>
+          </g>
+        );
+        walk(n.left);
+      }
+      if (n.right) {
+        const key = edgeKey(n, n.right);
+        const active = highlight.has(key);
+        const midX = (n.x + n.right.x) / 2;
+        const midY = (n.y + n.right.y) / 2;
+
+        out.push(
+          <g key={key}>
+            <line
+              x1={n.x} y1={n.y} x2={n.right.x} y2={n.right.y}
+              stroke={active ? '#facc15' : '#888'}
+              strokeWidth={active ? 4 : 1.5}
+              style={active ? { filter: 'drop-shadow(0 0 6px #facc15)' } : {}}
+            />
+            <text
+              x={midX + 8} y={midY - 5}
+              fontSize={12}
+              fill={active ? '#facc15' : '#fff'}
+              fontWeight={active ? 'bolder' : 'bold'}
+              fontFamily="monospace"
+              style={active ? { filter: 'drop-shadow(0 0 4px #facc15)' } : {}}
+            >1</text>
+          </g>
+        );
+        walk(n.right);
+      }
+    };
+
+    walk(node);
+    return out;
+  };
+
+  const renderNodes = (node: PositionedNode): JSX.Element[] => {
+    const out: JSX.Element[] = [];
+
+    const walk = (n: PositionedNode) => {
+      const rootNode = n === positionedRoot;
+      const leaf = !n.left && !n.right;
+      const selected = highlight.size && [...highlight].some(k => k.startsWith(`${n.x},${n.y}`));
+
+      out.push(
+        <g
+          key={`node-${n.x}-${n.y}`}
+          onClick={() => {
+            if (!leaf) return;
+            const newSet = new Set<string>();
+            collectPath(positionedRoot, n, newSet);
+            setHighlight(newSet);
+          }}
+          style={{ cursor: leaf ? 'pointer' : 'default' }}
+        >
+          <circle
+            cx={n.x} cy={n.y} r={NODE_RADIUS}
+            fill={
+              rootNode ? '#f59e0b' :
+                leaf ? (selected ? '#22c55e' : '#10b981') :
+                  (selected ? '#3b82f6' : '#1e40af')
+            }
+            stroke={selected ? '#facc15' : 'none'}
+            strokeWidth={selected ? 2 : 0}
+          />
+          <text
+            x={n.x}
+            y={n.y}
+            textAnchor="middle"
+            dominantBaseline="middle"
+            fill="#fff"
+            fontSize={leaf ? 16 : 12}
+            fontFamily="monospace"
+            fontWeight={leaf ? 'bold' : 'normal'}
+          >
+            {n.char === ' ' ? '/s' : n.char === '\n' ? '/n' : n.char ?? n.freq}
+          </text>
+        </g>
+      );
+
+      if (n.left) walk(n.left);
+      if (n.right) walk(n.right);
+    };
+
+    walk(node);
+    return out;
+  };
 
   return (
     <div className="mt-16 overflow-auto">
       <h2 className="text-xl font-bold mb-4 text-center">Huffman Tree Visualization</h2>
-      <div className={`w-[70rem] h-[30rem] overflow-auto border rounded bg-background-secondary py-4 ${svgWidth < 1120 ? 'flex justify-center items-center' : ''}`}>
-        <svg
-          width={svgWidth}
-          height={svgHeight}
-          className="bg-transparent rounded shadow-md"
-        >
+      <div className={`w-[70rem] h-[30rem] overflow-auto border rounded bg-background-secondary py-4 ${svgW < 1120 ? 'flex justify-center items-center' : ''}`}>
+        <svg width={svgW} height={svgH} className="bg-transparent rounded">
           {renderEdges(positionedRoot)}
-          {renderNodes(positionedRoot, positionedRoot)}
+          {renderNodes(positionedRoot)}
         </svg>
       </div>
     </div>

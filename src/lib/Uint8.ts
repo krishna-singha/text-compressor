@@ -1,15 +1,13 @@
-export function bitStringToUint8Array(bitString: string): Uint8Array {
-  const extraBits = (8 - (bitString.length % 8)) % 8;
-  const padded = bitString + '0'.repeat(extraBits);
-  const bytes = new Uint8Array(padded.length / 8);
-
+export function bitStringToUint8Array(bits: string): Uint8Array {
+  const pad = (8 - (bits.length % 8)) % 8;
+  const padded = bits + '0'.repeat(pad);
+  const arr = new Uint8Array(padded.length / 8);
   for (let i = 0; i < padded.length; i += 8) {
-    const byte = padded.slice(i, i + 8);
-    bytes[i / 8] = parseInt(byte, 2);
+    arr[i / 8] = parseInt(padded.slice(i, i + 8), 2);
   }
-
-  return bytes;
+  return arr;
 }
+
 
 export function uint8ArrayToBitString(bytes: Uint8Array): string {
   return Array.from(bytes)
