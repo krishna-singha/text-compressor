@@ -5,7 +5,7 @@ import type { Node } from '@/types';
 import ToggleUploadBtn from '@/components/ToggleUploadBtn';
 import { buildHuffmanTree, generateCodes, encode } from '@/lib/huffman';
 import { serializeTree } from '@/lib/preorderTree';
-import { bitStringToUint8Array } from '@/lib/uInt8';
+import { bitStringToUint8Array } from '@/lib/uint8Array';
 import HuffmanTree from '@/components/HuffmanTree';
 import OutputBlock from '@/components/OutputBlock';
 import { IoDocumentText, IoClose } from "react-icons/io5";
