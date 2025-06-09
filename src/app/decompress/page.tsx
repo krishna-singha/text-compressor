@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, ChangeEvent, DragEvent } from 'react';
+import { useState, DragEvent } from 'react';
 import { decode } from "@/lib/huffman";
 import { deserializeTree } from "@/lib/preorderTree";
 import HuffmanTree from "@/components/HuffmanTree";

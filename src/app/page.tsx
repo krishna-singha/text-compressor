@@ -1,28 +1,46 @@
+import Link from 'next/link';
+import { featureItems } from "@/constants"
+
 export default function Home() {
   return (
-    <main className="min-h-screen bg-[#212121] text-white p-8 flex flex-col items-center justify-center text-center">
-      <div className="space-y-6 max-w-3xl">
-        <h1 className="text-5xl font-extrabold tracking-tight text-[#FACC15] drop-shadow-lg">
-          ⚡ Welcome to TextCompressor
+    <main className="min-h-screen bg-background px-6 py-12">
+      {/* Hero */}
+      <section className="max-w-4xl mx-auto text-center">
+        <h1 className="text-5xl font-extrabold bg-gradient-to-r from-emerald-400 to-blue-400 text-transparent bg-clip-text">
+          Huffman Compressor
         </h1>
-
-        <p className="text-lg text-gray-300 leading-relaxed">
-          Your one-stop tool to shrink, compress, and analyze text efficiently using the power of 
-          <span className="text-white font-semibold"> Huffman Coding</span>. Whether you're trying to save space, 
-          understand character frequency, or just curious about data compression — you're in the right place!
+        <p className="mt-4 text-lg text-gray-300">
+          Compress and decompress text using Huffman encoding and decoding efficiently without losing a single bit of information.
         </p>
+        <div className="mt-8 flex flex-col sm:flex-row gap-4 justify-center">
+          <Link
+            href="/compress"
+            className="px-6 py-3 bg-emerald-600 hover:bg-emerald-700 rounded-md font-semibold text-white"
+          >
+            Compress Text
+          </Link>
+          <Link
+            href="/decompress"
+            className="px-6 py-3 bg-blue-600 hover:bg-blue-700 rounded-md font-semibold text-white"
+          >
+            Decompress File
+          </Link>
+        </div>
+      </section>
 
-        <p className="text-md text-gray-400">
-          🔐 Fast. 💡 Smart. 💾 Minimal. Start compressing your text with just a few clicks.
-        </p>
-
-        <a
-          href="/encode"
-          className="inline-block px-6 py-3 bg-[#FACC15] text-[#212121] font-bold rounded-xl hover:bg-yellow-400 transition"
-        >
-          Get Started
-        </a>
-      </div>
+      {/* Features */}
+      <section className="mt-20 max-w-5xl mx-auto text-center">
+        <h2 className="text-3xl font-bold mb-8 text-white">Features</h2>
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
+          {featureItems.map((f, idx) => (
+            <div key={idx} className="bg-background-secondary p-6 rounded-xl shadow-md text-left">
+              <h3 className="text-xl font-semibold text-emerald-400">{f.title}</h3>
+              <p className="text-sm text-gray-300 mt-2">{f.desc}</p>
+            </div>
+          ))}
+        </div>
+      </section>
     </main>
   );
 }
+

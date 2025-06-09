@@ -9,6 +9,8 @@ import { bitStringToUint8Array } from '@/lib/uInt8';
 import HuffmanTree from '@/components/HuffmanTree';
 import OutputBlock from '@/components/OutputBlock';
 import { IoDocumentText, IoClose } from "react-icons/io5";
+import JSZip from 'jszip';
+
 
 const Compressor = () => {
   const [textInput, setTextInput] = useState('');
@@ -109,6 +111,23 @@ const Compressor = () => {
     handleClear();
   }
 
+  const handleDownloadZip = async () => {
+    if (!encodedOutput || !recoveryKey) return;
+
+    const zip = new JSZip();
+    zip.file("compressed.huff", bitStringToUint8Array(encodedOutput));
+    zip.file("recovery_key.txt", recoveryKey);
+
+    const blob = await zip.generateAsync({ type: "blob" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'compressed_bundle.zip';
+    link.click();
+    URL.revokeObjectURL(url);
+  };
+
+
   return (
     <main className="flex flex-col items-center min-h-screen bg-background p-6">
       <div className="text-center mb-10">
@@ -194,7 +213,7 @@ const Compressor = () => {
       {encodedOutput && (
         <>
           <OutputBlock
-            title="Compressed binary"
+            title="Compressed Output"
             content={encodedOutput}
             isCopied={isCopied === 'encoded'}
             onCopy={() => handleCopy(encodedOutput, 'encoded')}
@@ -206,14 +225,24 @@ const Compressor = () => {
             content={recoveryKey}
             isCopied={isCopied === 'key'}
             onCopy={() => handleCopy(recoveryKey, 'key')}
-            onDownload={() => handleDownload('key.txt', recoveryKey)}
+            onDownload={() => handleDownload('recovery_key.txt', recoveryKey)}
             color="text-rose-300"
           />
         </>
       )}
 
+      {encodedOutput && recoveryKey && (
+        <button
+          onClick={handleDownloadZip}
+          className="mt-8 px-6 py-2 bg-emerald-600 hover:bg-emerald-700 rounded-md text-white font-semibold transition-transform active:scale-95 cursor-pointer"
+        >
+          Download ZIP
+        </button>
+      )}
+
+
       {treeRoot && (
-        <div className="w-full overflow-x-auto mt-12 flex justify-center">
+        <div className="w-full overflow-x-auto mt-8 flex justify-center">
           <HuffmanTree root={treeRoot} />
         </div>
       )}

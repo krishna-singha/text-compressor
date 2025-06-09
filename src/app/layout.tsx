@@ -20,7 +20,7 @@ const notoSans = Noto_Sans({
 })
 
 export const metadata: Metadata = {
-  title: "Text Compressor",
+  title: "Huffman Compressor",
   description: "Compress text files with Huffman coding",
 };
 

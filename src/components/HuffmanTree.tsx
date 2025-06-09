@@ -13,6 +13,7 @@ function assignPositions(node: Node, depth = 0, xOff = { val: 0 }): PositionedNo
     const x = xOff.val * 60 + 40;
     const y = depth * LEVEL_HEIGHT + 40;
     xOff.val += 1;
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
     const { left, right, ...rest } = node;
     return { ...rest, x, y };
   }
@@ -169,7 +170,7 @@ const HuffmanTree: React.FC<Props> = ({ root }) => {
   };
 
   return (
-    <div className="mt-16 overflow-auto">
+    <div className="mt-8 overflow-auto">
       <h2 className="text-xl font-bold mb-4 text-center">Huffman Tree Visualization</h2>
       <div className={`w-[70rem] h-[30rem] overflow-auto border rounded bg-background-secondary py-4 ${svgW < 1120 ? 'flex justify-center items-center' : ''}`}>
         <svg width={svgW} height={svgH} className="bg-transparent rounded">

@@ -18,7 +18,7 @@ export function deserializeTree(data: string): [Node, number] {
   // Leaf node
   if (tag === "1") {
     // pointer to first byte of "payload"
-    let i = 1;
+    const i = 1;
     if (data[i] === "/") {
       // escaped placeholder
       if (data.startsWith("/n", i)) {
