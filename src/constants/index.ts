@@ -7,11 +7,11 @@ export const navItems = [
         href: '/docs',
     },
     {
-        title: 'Compressor',
-        href: '/compressor',
+        title: 'Compress',
+        href: '/compress',
     },
     {
-        title: 'Decompressor',
-        href: '/decompressor',
+        title: 'Decompress',
+        href: '/decompress',
     },
 ];
