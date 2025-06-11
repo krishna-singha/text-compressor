@@ -10,7 +10,6 @@ export default function DocsPage() {
 
   return (
     <main className="max-w-4xl mx-auto px-6 py-12 text-white">
-      {/* Introduction Section */}
       <section className="mb-10">
         <h1 className="text-3xl font-bold text-emerald-400 mb-6">Documentation</h1>
         <h2 className="text-2xl font-semibold mb-2">Overview</h2>
@@ -58,62 +57,7 @@ export default function DocsPage() {
             exit={{ opacity: 0, y: -10 }}
             transition={{ duration: 0.3 }}
           >
-            {/* Compression Algorithm Details */}
-            <section className="mb-10">
-              <h2 className="text-2xl font-semibold mb-4">Compression Process</h2>
-              <p className="text-gray-300 mb-4">
-                The compression follows these steps to efficiently encode your text:
-              </p>
-              <ol className="list-decimal list-inside text-gray-300 space-y-2 ml-4">
-                <li><strong>Frequency Analysis:</strong> Calculate occurrence frequency of each character</li>
-                <li><strong>Tree Construction:</strong> Build a Huffman tree where:
-                  <ul className="list-disc list-inside ml-6 mt-1">
-                    <li>High Frequency characters have shorter codes</li>
-                    <li>Low Frequency characters have longer codes</li>
-                  </ul>
-                </li>
-                <li><strong>Prefix Code Assignment:</strong> Assign unique bit codes for each character.</li>
-                <li><strong>Encoding:</strong> Replace input characters with their binary codes.</li>
-                <li><strong>Recovery Key Generation:</strong> Create recovery key containing tree structure for decoding</li>
-              </ol>
-            </section>
-
-            {/* Compression Usage Guide */}
-            <section className="mb-10">
-              <h2 className="text-2xl font-semibold mb-4 text-white">Getting Started with Compression</h2>
-              <div className="space-y-6">
-                <p className="text-gray-300">To compress text, you can either:</p>
-                <ul className="list-disc list-inside text-gray-300 space-y-1 ml-4">
-                  <li>Type directly into the input text area</li>
-                  <li>Upload a .txt file</li>
-                </ul>
-
-                <div>
-                  <h3 className="text-xl font-medium mb-2">Example Input</h3>
-                  <div className="bg-background-scrim rounded-lg p-4 mb-4 text-sm text-blue-400 overflow-x-auto select-text">
-                    <small className="block text-gray-500 mb-1">// Sample text to compress</small>
-                    Hello world from Jupiter.
-                  </div>
-                </div>
-
-                <div>
-                  <h3 className="text-xl font-medium mb-2">Expected Outputs</h3>
-                  <p className="text-gray-300 mb-3">
-                    The compression process generates two outputs:
-                  </p>
-
-                  <div className="bg-background-scrim rounded-lg p-4 mb-4 text-sm text-green-400 overflow-x-auto select-text">
-                    <small className="block text-gray-500 mb-1">// Compressed binary output (.huff)</small>
-                    110001011001001010011110010101000011101001111011100010111000111110111110111110000000110111001010
-                  </div>
-
-                  <div className="bg-background-scrim rounded-lg p-4 mb-4 text-sm text-green-400 overflow-x-auto select-text">
-                    <small className="block text-gray-500 mb-1">// Recovery key (.txt)</small>
-                    00001i1t1l01o1/s001r01.1e0001H1w01d1f001m1J01u1p
-                  </div>
-                </div>
-              </div>
-            </section>
+            <CompressionSection />
           </motion.div>
         )}
 
@@ -125,66 +69,12 @@ export default function DocsPage() {
             exit={{ opacity: 0, y: -10 }}
             transition={{ duration: 0.3 }}
           >
-            {/* Decompression Algorithm Details */}
-            <section className="mb-10">
-              <h2 className="text-2xl font-semibold mb-4">Decompression Process</h2>
-              <p className="text-gray-300 mb-4">
-                The decompression reconstructs your original text using:
-              </p>
-              <ol className="list-decimal list-inside text-gray-300 space-y-2 ml-4">
-                <li><strong>Tree Reconstruction:</strong> Rebuild the Huffman tree from the recovery key</li>
-                <li><strong>Bit-by-Bit Processing:</strong> Traverse the tree according to the compressed bit string</li>
-                <li><strong>Character Lookup:</strong> Output characters when reaching leaf nodes</li>
-              </ol>
-            </section>
-
-            {/* Decompression Usage Guide */}
-            <section className="mb-10">
-              <h2 className="text-2xl font-semibold mb-4">Getting Started with Decompression</h2>
-              <div className="space-y-6">
-                <p className="text-gray-300">To decompress your data:</p>
-                <ol className="list-decimal list-inside text-gray-300 space-y-2 ml-4">
-                  <li>Paste or upload `.huff` file of your compressed binary string</li>
-                  <li>Paste or upload .txt file of the corresponding recovery key</li>
-                  <li>Click "Decompress" to reconstruct your original text</li>
-                </ol>
-
-                <div>
-                  <h3 className="text-xl font-medium mb-2">Requirements</h3>
-                  <ul className="list-disc list-inside text-gray-300 space-y-1 ml-4">
-                    <li>The binary input must match the original compressed output</li>
-                    <li>The recovery key must be the exact one generated during compression</li>
-                  </ul>
-                </div>
-
-                <div>
-                  <h3 className="text-xl font-medium mb-2">Example Input</h3>
-                  <div className="bg-background-scrim rounded-lg p-4 mb-4 text-sm text-blue-400 overflow-x-auto select-text">
-                    <small className="block text-gray-500 mb-1">// Huffman bit-string input</small>
-                    110001011001001010011110010101000011101001111011100010111000111110111110111110000000110111001010
-                  </div>
-
-                  <div className="bg-background-scrim rounded-lg p-4 mb-4 text-sm text-blue-400 overflow-x-auto select-text">
-                    <small className="block text-gray-500 mb-1">// Recovery key input</small>
-                    00001i1t1l01o1/s001r01.1e0001H1w01d1f001m1J01u1p
-                  </div>
-                </div>
-
-                <div>
-                  <h3 className="text-xl font-medium mb-2">Expected Outputs</h3>
-                  <p className="text-gray-300 mb-3">The decompression process generates:</p>
-                  <div className="bg-background-scrim rounded-lg p-4 mb-4 text-sm text-green-400 overflow-x-auto select-text">
-                    <small className="block text-gray-500 mb-1">// Decompressed text (.txt)</small>
-                    Hello world from Jupiter.
-                  </div>
-                </div>
-              </div>
-            </section>
+            <DecompressionSection />
           </motion.div>
         )}
       </AnimatePresence>
 
-      {/* Common Features Section */}
+      {/* Visualization Section */}
       <section className="mt-12 pt-8 border-t border-gray-700">
         <h3 className="text-xl font-medium mb-2">Visualization Features</h3>
         <ul className="list-disc list-inside text-gray-300 space-y-1 ml-4">
@@ -199,8 +89,8 @@ export default function DocsPage() {
           <li>Click any leaf node to highlight its <span className="text-yellow-400">encoding path</span></li>
           <li>Special character representations:
             <ul className="list-circle list-inside ml-6">
-              <li><code>/s</code> - Space character</li>
-              <li><code>/n</code> - Newline character</li>
+              <li><code className="font-source-code-pro text-blue-300">/s</code> - Space character</li>
+              <li><code className="font-source-code-pro text-blue-300">/n</code> - Newline character</li>
             </ul>
           </li>
         </ul>
@@ -213,11 +103,140 @@ export default function DocsPage() {
             className="w-full mt-3"
           />
           <div className="mt-2">
-            For example, to compress <code>Hello</code>: H → 11000, e → 1011, l → 001, o → 010. So the compressed string will be <code>110001011001001010</code>.
-            If you want to see the path or compressed bit string for a character, just click on a leaf node and you will see a yellow path with its encoding values.
+            <p>
+              For example, to compress
+              <span className="text-blue-300"> Hello</span>:
+              <span className="ml-2">H → <code className="text-green-400">11000</code>,</span>
+              <span className="ml-2">e → <code className="text-green-400">1011</code>,</span>
+              <span className="ml-2">l → <code className="text-green-400">001</code>,</span>
+              <span className="ml-2">o → <code className="text-green-400">010</code>, </span>
+              So the compressed string will be <code className="text-red-400">110001011001001010</code>.
+              If you want to see the path or compressed bit string for a character, just click on a leaf node and you will see a yellow path with its encoding values.
+            </p>
           </div>
         </div>
       </section>
     </main>
   );
+}
+
+function CompressionSection() {
+  return (
+    <>
+      <section className="mb-10">
+        <h2 className="text-2xl font-semibold mb-4">Compression Process</h2>
+        <p className="text-gray-300 mb-4">
+          The compression follows these steps to efficiently encode your text:
+        </p>
+        <ol className="list-decimal list-inside text-gray-300 space-y-2 ml-4">
+          <li><strong>Frequency Analysis:</strong> Calculate occurrence frequency of each character</li>
+          <li><strong>Tree Construction:</strong> Build a Huffman tree where:
+            <ul className="list-disc list-inside ml-6 mt-1">
+              <li>High Frequency characters have shorter codes</li>
+              <li>Low Frequency characters have longer codes</li>
+            </ul>
+          </li>
+          <li><strong>Prefix Code Assignment:</strong> Assign unique bit codes for each character.</li>
+          <li><strong>Encoding:</strong> Replace input characters with their binary codes.</li>
+          <li><strong>Recovery Key Generation:</strong> Create recovery key containing tree structure for decoding</li>
+        </ol>
+      </section>
+
+      <section className="mb-10">
+        <h2 className="text-2xl font-semibold mb-4 text-white">Getting Started with Compression</h2>
+        <div className="space-y-6">
+          <p className="text-gray-300">To compress text, you can either:</p>
+          <ul className="list-disc list-inside text-gray-300 space-y-1 ml-4">
+            <li>Type directly into the input text area</li>
+            <li>Upload a <small className="font-source-code-pro text-blue-400">.txt</small> file</li>
+          </ul>
+
+          <div>
+            <h3 className="text-xl font-medium mb-2">Example Input</h3>
+            <div className="bg-background-scrim rounded-lg p-4 mb-4 text-sm text-blue-400 overflow-x-auto select-text">
+              <small className="block text-gray-500 mb-1">// Sample text to compress</small>
+              Hello world from Jupiter.
+            </div>
+          </div>
+
+          <div>
+            <h3 className="text-xl font-medium mb-2">Expected Outputs</h3>
+            <p className="text-gray-300 mb-3">
+              The compression process generates two outputs:
+            </p>
+
+            <div className="bg-background-scrim rounded-lg p-4 mb-4 text-sm text-green-400 overflow-x-auto select-text">
+              <small className="block text-gray-500 mb-1">// Compressed binary output (.huff)</small>
+              110001011001001010011110010101000011101001111011100010111000111110111110111110000000110111001010
+            </div>
+
+            <div className="bg-background-scrim rounded-lg p-4 mb-4 text-sm text-green-400 overflow-x-auto select-text">
+              <small className="block text-gray-500 mb-1">// Recovery key (.txt)</small>
+              00001i1t1l01o1/s001r01.1e0001H1w01d1f001m1J01u1p
+            </div>
+          </div>
+        </div>
+      </section>
+    </>
+  )
+}
+
+function DecompressionSection() {
+  return (
+    <>
+      <section className="mb-10">
+        <h2 className="text-2xl font-semibold mb-4">Decompression Process</h2>
+        <p className="text-gray-300 mb-4">
+          The decompression reconstructs your original text using:
+        </p>
+        <ol className="list-decimal list-inside text-gray-300 space-y-2 ml-4">
+          <li><strong>Tree Reconstruction:</strong> Rebuild the Huffman tree from the recovery key</li>
+          <li><strong>Bit-by-Bit Processing:</strong> Traverse the tree according to the compressed bit string</li>
+          <li><strong>Character Lookup:</strong> Output characters when reaching leaf nodes</li>
+        </ol>
+      </section>
+
+      <section className="mb-10">
+        <h2 className="text-2xl font-semibold mb-4">Getting Started with Decompression</h2>
+        <div className="space-y-6">
+          <p className="text-gray-300">To decompress your data:</p>
+          <ol className="list-decimal list-inside text-gray-300 space-y-2 ml-4">
+            <li>Paste or upload <small className="font-source-code-pro text-blue-400">.huff</small> file of your compressed binary string</li>
+            <li>Paste or upload <small className="font-source-code-pro text-blue-400">.txt</small> file of the corresponding recovery key</li>
+            <li>Click "Decompress" to reconstruct your original text</li>
+          </ol>
+
+          <div>
+            <h3 className="text-xl font-medium mb-2">Requirements</h3>
+            <ul className="list-disc list-inside text-gray-300 space-y-1 ml-4">
+              <li>The binary input must match the original compressed output</li>
+              <li>The recovery key must be the exact one generated during compression</li>
+            </ul>
+          </div>
+
+          <div>
+            <h3 className="text-xl font-medium mb-2">Example Input</h3>
+            <div className="bg-background-scrim rounded-lg p-4 mb-4 text-sm text-blue-400 overflow-x-auto select-text">
+              <small className="block text-gray-500 mb-1">// Huffman bit-string input</small>
+              110001011001001010011110010101000011101001111011100010111000111110111110111110000000110111001010
+            </div>
+
+            <div className="bg-background-scrim rounded-lg p-4 mb-4 text-sm text-blue-400 overflow-x-auto select-text">
+              <small className="block text-gray-500 mb-1">// Recovery key input</small>
+              00001i1t1l01o1/s001r01.1e0001H1w01d1f001m1J01u1p
+            </div>
+          </div>
+
+          <div>
+            <h3 className="text-xl font-medium mb-2">Expected Outputs</h3>
+            <p className="text-gray-300 mb-3">The decompression process generates:</p>
+            <div className="bg-background-scrim rounded-lg p-4 mb-4 text-sm text-green-400 overflow-x-auto select-text">
+              <small className="block text-gray-500 mb-1">// Decompressed text (.txt)</small>
+              Hello world from Jupiter.
+            </div>
+          </div>
+        </div>
+      </section>
+    </>
+  )
 }
