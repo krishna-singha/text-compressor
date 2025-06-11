@@ -11,7 +11,7 @@ const OutputBlock = ({
 }: OutputBlockType) => {
   return (
     <div className="w-full max-w-3xl mt-10 border border-gray-700 rounded-xl flex flex-col ">
-      <div className="flex items-center justify-between px-4 py-2 bg-background-secondary">
+      <div className="flex items-center justify-between px-4 py-2 bg-background-secondary rounded-tl-xl rounded-tr-xl">
         <h2 className="text-sm font-semibold">{title}</h2>
         <div className="flex gap-3 text-xs font-medium">
           <button
@@ -33,7 +33,7 @@ const OutputBlock = ({
         </div>
       </div>
 
-      <div className='px-4 py-3 bg-background-scrim max-h-64 w-full h-full overflow-y-scroll overscroll-x-none scroll-smooth'>
+      <div className='px-4 py-3 bg-background-scrim max-h-64 w-full h-full overflow-y-scroll overscroll-x-none scroll-smooth rounded-bl-xl rounded-br-xl'>
         <p className={`text-amber-300 text-sm break-all ${color}`}>{content}</p>
       </div>
     </div>

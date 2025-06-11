@@ -172,12 +172,14 @@ const HuffmanTree: React.FC<Props> = ({ root }) => {
   return (
     <div className="mt-8 overflow-auto">
       <h2 className="text-xl font-bold mb-4 text-center">Huffman Tree Visualization</h2>
-      <div className={`w-[70rem] h-[30rem] overflow-auto border rounded bg-background-secondary py-4 ${svgW < 1120 ? 'flex justify-center items-center' : ''}`}>
-        <svg width={svgW} height={svgH} className="bg-transparent rounded">
-          {renderEdges(positionedRoot)}
-          {renderNodes(positionedRoot)}
-        </svg>
+      {/* <div className='py-4 bg-background-secondary rounded border'> */}
+      <div className={`w-[70rem] h-[30rem] overflow-auto bg-background-secondary rounded border py-6 ${svgW < 1120 ? 'flex justify-center' : ''}`}>
+          <svg width={svgW} height={svgH} className="bg-transparent rounded">
+            {renderEdges(positionedRoot)}
+            {renderNodes(positionedRoot)}
+          </svg>
       </div>
+      {/* </div> */}
     </div>
   );
 };
