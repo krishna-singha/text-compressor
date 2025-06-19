@@ -4,7 +4,7 @@ const Footer = () => {
             <div className="max-w-7xl mx-auto px-4 text-center">
                 <p className="text-sm">
                     &copy; 2025 Developed by
-                    <a href="https://github.com/krishna-singha/" target="_blank" className="text-text-tertiary hover:text-text-primary"> Krishna Singha</a>
+                    <a href="https://github.com/krishna-singha/" target="_blank" className="text-text-tertiary hover:text-emerald-400"> Krishna Singha</a>
                     . All rights reserved.
                 </p>
             </div>

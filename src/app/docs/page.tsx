@@ -1,21 +1,20 @@
 "use client";
+
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import Image from "next/image";
-
 import tree from "@/assets/images/tree.png";
 
 export default function DocsPage() {
   const [activeTab, setActiveTab] = useState<"compress" | "decompress">("compress");
 
   return (
-    <main className="max-w-4xl mx-auto px-6 py-12 text-white">
+    <main className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10 text-white">
       <section className="mb-10">
-        <h1 className="text-3xl font-bold text-emerald-400 mb-6">Documentation</h1>
+        <h1 className="text-3xl sm:text-4xl font-bold text-emerald-400 mb-6">Documentation</h1>
         <h2 className="text-2xl font-semibold mb-2">Overview</h2>
         <p className="text-gray-300 mb-4">
           This web application implements <strong>Huffman coding</strong>, a lossless data compression algorithm.
-          Huffman coding is widely used in compression formats like ZIP and is fundamental in data compression theory.
         </p>
         <p className="text-gray-300">
           The application provides two main functionalities:
@@ -28,12 +27,12 @@ export default function DocsPage() {
 
       {/* Tab Navigation */}
       <div className="mt-8 mb-10 flex justify-center">
-        <div className="flex gap-4 bg-background-secondary px-4 py-2 rounded-xl" role="tablist">
+        <div className="flex flex-wrap gap-2 sm:gap-4 bg-background-secondary px-4 py-2 rounded-xl" role="tablist">
           <button
             role="tab"
             aria-selected={activeTab === "compress"}
             onClick={() => setActiveTab("compress")}
-            className={`cursor-pointer px-4 py-1 rounded-lg transition-colors ${activeTab === "compress" ? "bg-accent-primary text-white" : "text-gray-400 hover:text-white"}`}
+            className={`px-4 py-2 rounded-lg transition-colors ${activeTab === "compress" ? "bg-accent-primary text-white" : "text-gray-400 hover:text-white"}`}
           >
             Compression
           </button>
@@ -41,7 +40,7 @@ export default function DocsPage() {
             role="tab"
             aria-selected={activeTab === "decompress"}
             onClick={() => setActiveTab("decompress")}
-            className={`cursor-pointer px-4 py-1 rounded-lg transition-colors ${activeTab === "decompress" ? "bg-accent-primary text-white" : "text-gray-400 hover:text-white"}`}
+            className={`px-4 py-2 rounded-lg transition-colors ${activeTab === "decompress" ? "bg-accent-primary text-white" : "text-gray-400 hover:text-white"}`}
           >
             Decompression
           </button>
@@ -49,7 +48,7 @@ export default function DocsPage() {
       </div>
 
       <AnimatePresence mode="wait">
-        {activeTab === "compress" && (
+        {activeTab === "compress" ? (
           <motion.div
             key="compress"
             initial={{ opacity: 0, y: 10 }}
@@ -59,9 +58,7 @@ export default function DocsPage() {
           >
             <CompressionSection />
           </motion.div>
-        )}
-
-        {activeTab === "decompress" && (
+        ) : (
           <motion.div
             key="decompress"
             initial={{ opacity: 0, y: 10 }}
@@ -76,42 +73,40 @@ export default function DocsPage() {
 
       {/* Visualization Section */}
       <section className="mt-12 pt-8 border-t border-gray-700">
-        <h3 className="text-xl font-medium mb-2">Visualization Features</h3>
+        <h3 className="text-xl sm:text-2xl font-medium mb-2">Visualization Features</h3>
         <ul className="list-disc list-inside text-gray-300 space-y-1 ml-4">
           <li>Interactive Huffman tree visualization</li>
           <li>Color-coded nodes:
-            <ul className="list-circle list-inside ml-6">
+            <ul className="list-disc ml-6">
               <li><span className="text-orange-300">Orange</span> - Root node</li>
               <li><span className="text-blue-400">Blue</span> - Internal nodes</li>
-              <li><span className="text-green-400">Green</span> - Leaf nodes (characters)</li>
+              <li><span className="text-green-400">Green</span> - Leaf nodes</li>
             </ul>
           </li>
           <li>Click any leaf node to highlight its <span className="text-yellow-400">encoding path</span></li>
           <li>Special character representations:
-            <ul className="list-circle list-inside ml-6">
-              <li><code className="font-source-code-pro text-blue-300">/s</code> - Space character</li>
-              <li><code className="font-source-code-pro text-blue-300">/n</code> - Newline character</li>
+            <ul className="list-disc ml-6">
+              <li><code className="text-blue-300">/s</code> - Space character</li>
+              <li><code className="text-blue-300">/n</code> - Newline character</li>
             </ul>
           </li>
         </ul>
 
         <div className="mt-4">
-          <span>Example of Huffman tree visualization</span>
+          <span className="block">Example of Huffman tree visualization</span>
           <Image
             src={tree}
-            alt="Huffman tree visualization showing root, internal, and leaf nodes with color-coded paths"
-            className="w-full mt-3"
+            alt="Huffman tree visualization"
+            className="w-full mt-3 rounded-lg"
           />
-          <div className="mt-2">
+          <div className="mt-2 text-sm text-gray-300">
             <p>
-              For example, to compress
-              <span className="text-blue-300"> Hello</span>:
+              For example, to compress <span className="text-blue-300">Hello</span>:
               <span className="ml-2">H → <code className="text-green-400">11000</code>,</span>
               <span className="ml-2">e → <code className="text-green-400">1011</code>,</span>
               <span className="ml-2">l → <code className="text-green-400">001</code>,</span>
-              <span className="ml-2">o → <code className="text-green-400">010</code>, </span>
-              So the compressed string will be <code className="text-red-400">110001011001001010</code>.
-              If you want to see the path or compressed bit string for a character, just click on a leaf node and you will see a yellow path with its encoding values.
+              <span className="ml-2">o → <code className="text-green-400">010</code>,</span>
+              compressed string becomes <code className="text-red-400">110001011001001010</code>.
             </p>
           </div>
         </div>
@@ -119,6 +114,7 @@ export default function DocsPage() {
     </main>
   );
 }
+
 
 function CompressionSection() {
   return (
