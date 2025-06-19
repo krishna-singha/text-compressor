@@ -150,7 +150,7 @@ function CompressionSection() {
           <div>
             <h3 className="text-xl font-medium mb-2">Example Input</h3>
             <div className="bg-background-scrim rounded-lg p-4 mb-4 text-sm text-blue-400 overflow-x-auto select-text">
-              <small className="block text-gray-500 mb-1">// Sample text to compress</small>
+              <small className="block text-gray-500 mb-1">&sol;&sol; Sample text to compress</small>
               Hello world from Jupiter.
             </div>
           </div>
@@ -162,12 +162,12 @@ function CompressionSection() {
             </p>
 
             <div className="bg-background-scrim rounded-lg p-4 mb-4 text-sm text-green-400 overflow-x-auto select-text">
-              <small className="block text-gray-500 mb-1">// Compressed binary output (.huff)</small>
+              <small className="block text-gray-500 mb-1">&sol;&sol; Compressed binary output (.huff)</small>
               110001011001001010011110010101000011101001111011100010111000111110111110111110000000110111001010
             </div>
 
             <div className="bg-background-scrim rounded-lg p-4 mb-4 text-sm text-green-400 overflow-x-auto select-text">
-              <small className="block text-gray-500 mb-1">// Recovery key (.txt)</small>
+              <small className="block text-gray-500 mb-1">&sol;&sol; Recovery key (.txt)</small>
               00001i1t1l01o1/s001r01.1e0001H1w01d1f001m1J01u1p
             </div>
           </div>
@@ -199,7 +199,7 @@ function DecompressionSection() {
           <ol className="list-decimal list-inside text-gray-300 space-y-2 ml-4">
             <li>Paste or upload <small className="font-source-code-pro text-blue-400">.huff</small> file of your compressed binary string</li>
             <li>Paste or upload <small className="font-source-code-pro text-blue-400">.txt</small> file of the corresponding recovery key</li>
-            <li>Click "Decompress" to reconstruct your original text</li>
+            <li>Click &quot;Decompress&quot; to reconstruct your original text</li>
           </ol>
 
           <div>
@@ -213,12 +213,12 @@ function DecompressionSection() {
           <div>
             <h3 className="text-xl font-medium mb-2">Example Input</h3>
             <div className="bg-background-scrim rounded-lg p-4 mb-4 text-sm text-blue-400 overflow-x-auto select-text">
-              <small className="block text-gray-500 mb-1">// Huffman bit-string input</small>
+              <small className="block text-gray-500 mb-1">&sol;&sol; Huffman bit-string input</small>
               110001011001001010011110010101000011101001111011100010111000111110111110111110000000110111001010
             </div>
 
             <div className="bg-background-scrim rounded-lg p-4 mb-4 text-sm text-blue-400 overflow-x-auto select-text">
-              <small className="block text-gray-500 mb-1">// Recovery key input</small>
+              <small className="block text-gray-500 mb-1">&sol;&sol; Recovery key input</small>
               00001i1t1l01o1/s001r01.1e0001H1w01d1f001m1J01u1p
             </div>
           </div>
@@ -227,7 +227,7 @@ function DecompressionSection() {
             <h3 className="text-xl font-medium mb-2">Expected Outputs</h3>
             <p className="text-gray-300 mb-3">The decompression process generates:</p>
             <div className="bg-background-scrim rounded-lg p-4 mb-4 text-sm text-green-400 overflow-x-auto select-text">
-              <small className="block text-gray-500 mb-1">// Decompressed text (.txt)</small>
+              <small className="block text-gray-500 mb-1">&sol;&sol; Decompressed text (.txt)</small>
               Hello world from Jupiter.
             </div>
           </div>
