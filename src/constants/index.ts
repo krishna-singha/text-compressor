@@ -1,15 +1,15 @@
 export const navItems = [
   {
     title: "Documentation",
-    href: "/docs",
+    href: "/documentation",
   },
   {
     title: "Compress",
-    href: "/compress",
+    href: "/compression",
   },
   {
     title: "Decompress",
-    href: "/decompress",
+    href: "/decompression",
   },
 ];
 

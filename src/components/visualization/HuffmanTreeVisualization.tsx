@@ -1,7 +1,8 @@
 'use client';
-import React, { useState } from 'react';
+import React, { useState, useMemo, useCallback } from 'react';
 import type { JSX } from 'react';
-import type { Node, PositionedNode, Props } from '@/types';
+import type { Node } from '@/types/huffman.types';
+import type { PositionedNode, Props } from '@/types/component.types';
 
 
 const NODE_RADIUS = 20;
@@ -48,14 +49,21 @@ function collectPath(root: PositionedNode, target: PositionedNode, set: Set<stri
   return false;
 }
 
-const HuffmanTree: React.FC<Props> = ({ root }) => {
+const HuffmanTreeVisualization: React.FC<Props> = ({ root }) => {
   const [highlight, setHighlight] = useState<Set<string>>(new Set());
 
-  const positionedRoot = assignPositions(root);
-  const svgW = Math.max(MIN_WIDTH, leafCount(root) * 64);
-  const svgH = treeHeight(root) * LEVEL_HEIGHT + 40;
+  // Memoize positioned root to avoid recalculation on every render
+  const positionedRoot = useMemo(() => assignPositions(root), [root]);
+  
+  // Memoize SVG dimensions
+  const svgDimensions = useMemo(() => {
+    const svgW = Math.max(MIN_WIDTH, leafCount(root) * 64);
+    const svgH = treeHeight(root) * LEVEL_HEIGHT + 40;
+    return { svgW, svgH };
+  }, [root]);
 
-  const renderEdges = (node: PositionedNode): JSX.Element[] => {
+  // Memoize the edge rendering function
+  const renderEdges = useCallback((node: PositionedNode): JSX.Element[] => {
     const out: JSX.Element[] = [];
 
     const walk = (n: PositionedNode) => {
@@ -115,9 +123,10 @@ const HuffmanTree: React.FC<Props> = ({ root }) => {
 
     walk(node);
     return out;
-  };
+  }, [highlight]);
 
-  const renderNodes = (node: PositionedNode): JSX.Element[] => {
+  // Memoize the node rendering function
+  const renderNodes = useCallback((node: PositionedNode): JSX.Element[] => {
     const out: JSX.Element[] = [];
 
     const walk = (n: PositionedNode) => {
@@ -167,21 +176,22 @@ const HuffmanTree: React.FC<Props> = ({ root }) => {
 
     walk(node);
     return out;
-  };
+  }, [highlight, positionedRoot]);
+
+  // Memoize the rendered edges and nodes
+  const edges = useMemo(() => renderEdges(positionedRoot), [renderEdges, positionedRoot]);
+  const nodes = useMemo(() => renderNodes(positionedRoot), [renderNodes, positionedRoot]);
 
   return (
     <div className="mt-8 overflow-auto">
-      <h2 className="text-xl font-bold mb-4 text-center">Huffman Tree Visualization</h2>
-      {/* <div className='py-4 bg-background-secondary rounded border'> */}
-      <div className={`w-[70rem] h-[30rem] overflow-auto bg-background-secondary rounded border py-6 ${svgW < 1120 ? 'flex justify-center' : ''}`}>
-          <svg width={svgW} height={svgH} className="bg-transparent rounded">
-            {renderEdges(positionedRoot)}
-            {renderNodes(positionedRoot)}
-          </svg>
+      <div className={`w-[70rem] h-[30rem] overflow-auto bg-background-secondary rounded border py-6 ${svgDimensions.svgW < 1120 ? 'flex justify-center' : ''}`}>
+        <svg width={svgDimensions.svgW} height={svgDimensions.svgH} className="bg-transparent rounded">
+          {edges}
+          {nodes}
+        </svg>
       </div>
-      {/* </div> */}
     </div>
   );
 };
 
-export default HuffmanTree;
+export default HuffmanTreeVisualization;

@@ -12,7 +12,6 @@ A modern, beautifully designed web application that implements **Huffman coding*
 - **🗜️ Lossless Compression**: Compress text files without losing any data using Huffman coding
 - **🔓 Easy Decompression**: Restore original text using compressed files and recovery keys
 - **📊 Real-time Visualization**: Interactive Huffman tree visualization to understand the algorithm
-- **🎨 Modern UI/UX**: Beautiful, responsive design with smooth animations using Framer Motion
 - **📱 Mobile Friendly**: Fully responsive design that works on all devices
 - **🔒 Privacy First**: All processing happens client-side - your data never leaves your browser
 - **📦 Multiple Export Options**: Download files individually or as a ZIP bundle
@@ -36,14 +35,7 @@ A modern, beautifully designed web application that implements **Huffman coding*
 
 2. **Install dependencies**
    ```bash
-   # Using npm
    npm install
-   
-   # Using yarn
-   yarn install
-   
-   # Using pnpm
-   pnpm install
    ```
 
 3. **Start development server**
@@ -112,54 +104,12 @@ make deps       # Show dependency tree
 3. **Click Decompress**: Your original text will be reconstructed
 4. **Save results**: Copy or download the restored text
 
-## 🏗️ Project Structure
-
-```
-src/
-├── app/                    # Next.js app directory
-│   ├── compress/          # Compression page
-│   ├── decompress/        # Decompression page
-│   ├── docs/              # Documentation page
-│   ├── layout.tsx         # Root layout
-│   └── page.tsx          # Home page
-├── components/            # Reusable React components
-│   ├── Footer.tsx
-│   ├── HuffmanTree.tsx   # Tree visualization
-│   ├── Navbar.tsx
-│   ├── OutputBlock.tsx   # Result display
-│   └── ToggleUploadBtn.tsx
-├── lib/                   # Core algorithms
-│   ├── huffman.ts        # Huffman coding implementation
-│   ├── preorderTree.ts   # Tree serialization
-│   └── uint8Array.ts     # Binary utilities
-├── styles/
-│   └── globals.css       # Global styles & design system
-├── types/
-│   └── index.ts         # TypeScript definitions
-└── constants/
-    └── index.ts         # App constants
-```
-
-## 🎨 Design System
-
-The application uses a carefully crafted design system with:
-
-- **Modern Dark Theme**: Easy on the eyes with carefully chosen colors
-- **Gradient Accents**: Beautiful gradients for emphasis and visual hierarchy
-- **Smooth Animations**: Powered by Framer Motion for delightful interactions
-- **Responsive Layout**: Mobile-first design that works everywhere
-- **Custom Components**: Reusable UI components with consistent styling
-
 ## 🔧 Tech Stack
 
 - **Framework**: Next.js 15 (App Router)
 - **Language**: TypeScript 5
 - **Styling**: Tailwind CSS 4
-- **Animations**: Framer Motion
 - **Icons**: React Icons (Feather Icons)
-- **Fonts**: Google Fonts (Geist, Noto Sans, Source Code Pro)
-- **Build Tool**: Turbopack (Next.js)
-- **Development**: ESLint, Prettier, TypeScript
 
 ## 📊 Algorithm Details
 
@@ -194,14 +144,6 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 **Krishna Singha**
 - GitHub: [@krishna-singha](https://github.com/krishna-singha)
 - Website: [krishnasingha.wiki](https://krishnasingha.wiki)
-
-## 🙏 Acknowledgments
-
-- Huffman coding algorithm by David A. Huffman
-- Next.js team for the amazing framework
-- Tailwind CSS for the utility-first CSS framework
-- Framer Motion for smooth animations
-- Vercel for hosting and deployment platform
 
 ---
 
