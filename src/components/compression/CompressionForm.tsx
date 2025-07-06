@@ -47,66 +47,66 @@ export default function CompressionForm() {
 
   const handleCompress = useCallback(async () => {
     const trimmedInput = textInput.trim();
-    
+
     if (trimmedInput.length < 10) {
       alert('Please enter at least 10 characters.');
       return;
     }
-    
+
     // Check for unique characters
     const uniqueChars = new Set(trimmedInput).size;
     if (uniqueChars < 2) {
       alert('Text must contain at least 2 different characters for effective compression.');
       return;
     }
-    
+
     setIsLoading(true);
     setLoadingProgress(0);
     setLoadingStage('Initializing...');
-    
+
     try {
       const isLargeFile = trimmedInput.length > 50000; // Reduced threshold for async processing
-      
+
       if (isLargeFile) {
         // Use async processing for large files to prevent UI blocking
         setLoadingStage('Analyzing character frequencies...');
-        
+
         const tree = await buildHuffmanTreeAsync(trimmedInput, (progress) => {
           setLoadingProgress(Math.floor(progress * 0.4)); // 40% for tree building
           if (progress < 30) setLoadingStage('Analyzing character frequencies...');
           else if (progress < 90) setLoadingStage('Building compression tree...');
           else setLoadingStage('Finalizing tree structure...');
         });
-        
+
         setLoadingStage('Generating compression codes...');
         setLoadingProgress(40);
-        
+
         const codes = generateCodes(tree);
-        
+
         setLoadingStage('Encoding text...');
         setLoadingProgress(50);
-        
+
         const bits = await encodeAsync(trimmedInput, codes, (progress) => {
           setLoadingProgress(50 + Math.floor(progress * 0.3)); // 30% for encoding
         });
-        
+
         setLoadingStage('Validating compression...');
         setLoadingProgress(80);
-        
+
         // Test round-trip to ensure correctness
         const testDecode = decode(bits, tree);
         if (testDecode !== trimmedInput) {
           throw new Error('Encoding/decoding mismatch - compression failed');
         }
-        
+
         setLoadingStage('Generating recovery key...');
         setLoadingProgress(90);
-        
+
         const recoveryKeyResult = createRecoveryKey(tree);
-        
+
         setLoadingStage('Complete!');
         setLoadingProgress(100);
-        
+
         setEncodedOutput(bits);
         setRecoveryKey(recoveryKeyResult);
         setTreeRoot(tree);
@@ -114,32 +114,32 @@ export default function CompressionForm() {
         // Use synchronous processing for smaller files
         setLoadingStage('Building compression tree...');
         setLoadingProgress(25);
-        
+
         const tree = buildHuffmanTree(trimmedInput);
-        
+
         setLoadingStage('Generating codes...');
         setLoadingProgress(50);
-        
+
         const codes = generateCodes(tree);
         const bits = encode(trimmedInput, codes);
-        
+
         setLoadingStage('Validating...');
         setLoadingProgress(75);
-        
+
         // Validate that encoding actually worked
         if (!bits || bits.length === 0) {
           throw new Error('Failed to generate encoded output');
         }
-        
+
         // Test round-trip to ensure correctness
         const testDecode = decode(bits, tree);
         if (testDecode !== trimmedInput) {
           throw new Error('Encoding/decoding mismatch - compression failed');
         }
-        
+
         setLoadingStage('Complete!');
         setLoadingProgress(100);
-        
+
         setEncodedOutput(bits);
         setRecoveryKey(createRecoveryKey(tree));
         setTreeRoot(tree);
@@ -162,14 +162,14 @@ export default function CompressionForm() {
 
   const handleZipDownload = useCallback(() => {
     const zip = new JSZip();
-    
+
     // Add compressed binary file
     const binaryData = bitStringToUint8Array(encodedOutput);
     zip.file('compressed.huff', binaryData);
-    
+
     // Add recovery key
     zip.file('recovery-key.txt', recoveryKey);
-    
+
     // Add metadata
     const metadata = {
       originalSize: textInput.length,
@@ -179,8 +179,7 @@ export default function CompressionForm() {
       algorithm: 'Huffman Coding (Binary Format)',
       uniqueCharacters: new Set(textInput).size
     };
-    zip.file('compression-info.json', JSON.stringify(metadata, null, 2));
-    
+
     zip.generateAsync({ type: 'blob' }).then((blob) => {
       const url = URL.createObjectURL(blob);
       const link = document.createElement('a');
@@ -196,6 +195,9 @@ export default function CompressionForm() {
     setTextInput('');
     setIsUploaded(false);
     setFilename('');
+    setEncodedOutput('');
+    setRecoveryKey('');
+    setTreeRoot(null);
   }, [toUpload]);
 
   const handleFile = useCallback((file: File) => {
@@ -228,11 +230,11 @@ export default function CompressionForm() {
 
   const getCompressionStats = useCallback(() => {
     if (!textInput || !encodedOutput) return null;
-    
+
     const originalSize = textInput.length;
     const compressedSize = Math.ceil(encodedOutput.length / 8);
     const ratio = ((1 - compressedSize / originalSize) * 100);
-    
+
     return {
       originalSize,
       compressedSize,
@@ -350,7 +352,7 @@ export default function CompressionForm() {
                     {loadingStage} ({loadingProgress}%)
                   </div>
                   <div className="w-full bg-background-secondary rounded-full h-2">
-                    <div 
+                    <div
                       className="bg-gradient-to-r from-emerald-500 to-blue-500 h-2 rounded-full transition-all duration-300"
                       style={{ width: `${loadingProgress}%` }}
                     />
@@ -365,7 +367,7 @@ export default function CompressionForm() {
             </>
           )}
         </button>
-        
+
         {textInput.length > 50000 && !isLoading && (
           <p className="text-sm text-text-tertiary mt-2 text-center">
             Large file detected ({formatSize(textInput.length)}) - processing will show progress
@@ -418,7 +420,9 @@ export default function CompressionForm() {
       )}
 
       {/* Huffman Tree Visualization */}
-      <LazyHuffmanTree root={treeRoot} />
+      {encodedOutput && recoveryKey && treeRoot && (
+        <LazyHuffmanTree root={treeRoot} />
+      )}
     </>
   );
 }

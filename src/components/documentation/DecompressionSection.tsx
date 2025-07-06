@@ -54,8 +54,6 @@ export default function DecompressionSection() {
         <ul className="space-y-2 text-text-tertiary">
           <li>• Both the compressed file AND recovery key are required for decompression</li>
           <li>• The recovery key must match the compressed file (from the same compression session)</li>
-          <li>• New binary recovery keys are 75% smaller than legacy text format</li>
-          <li>• Automatic format detection ensures compatibility with both old and new recovery keys</li>
           <li>• Built-in integrity validation guarantees accurate reconstruction or clear error reporting</li>
           <li>• Large files (30MB+) are processed with chunked async operations and progress indicators</li>
           <li>• All processing is done locally in your browser for maximum privacy and security</li>

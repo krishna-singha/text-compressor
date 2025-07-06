@@ -12,18 +12,12 @@ A modern, beautifully designed web application that implements **Huffman coding*
 - **🗜️ Lossless Compression**: Compress text files without losing any data using Huffman coding
 - **🔓 Easy Decompression**: Restore original text using compressed files and recovery keys
 - **📊 Real-time Visualization**: Interactive Huffman tree visualization to understand the algorithm
-- **📱 Mobile Friendly**: Fully responsive design that works on all devices
 - **🔒 Privacy First**: All processing happens client-side - your data never leaves your browser
 - **📦 Multiple Export Options**: Download files individually or as a ZIP bundle
 - **🚀 High Performance**: Built with Next.js 15 and optimized for speed
 - **♿ Accessible**: Fully accessible with keyboard navigation and screen reader support
 
 ## 🚀 Quick Start
-
-### Prerequisites
-
-- Node.js 18+ 
-- npm, yarn, or pnpm
 
 ### Installation
 
@@ -46,47 +40,6 @@ A modern, beautifully designed web application that implements **Huffman coding*
 4. **Open your browser**
    Navigate to [http://localhost:3000](http://localhost:3000)
 
-## 🛠️ Development with Makefile
-
-This project includes a comprehensive Makefile for easy development workflow:
-
-```bash
-# Show all available commands
-make help
-
-# Quick shortcuts
-make d          # Start development server
-make b          # Build for production
-make l          # Run linter
-make c          # Clean build artifacts
-
-# Development
-make dev        # Start development server
-make dev-turbo  # Start with turbo mode
-make dev-debug  # Start in debug mode
-
-# Building & Production
-make build      # Build for production
-make start      # Start production server
-make export     # Export static site
-
-# Quality Assurance
-make lint       # Run ESLint
-make lint-fix   # Run ESLint with auto-fix
-make type-check # Run TypeScript checking
-make format     # Format code with Prettier
-make check      # Run all quality checks
-
-# Maintenance
-make clean      # Clean build artifacts
-make clean-all  # Deep clean (removes node_modules)
-make update     # Update dependencies
-make audit      # Run security audit
-
-# Information
-make info       # Show project information
-make deps       # Show dependency tree
-```
 
 ## 📖 How to Use
 
@@ -104,12 +57,6 @@ make deps       # Show dependency tree
 3. **Click Decompress**: Your original text will be reconstructed
 4. **Save results**: Copy or download the restored text
 
-## 🔧 Tech Stack
-
-- **Framework**: Next.js 15 (App Router)
-- **Language**: TypeScript 5
-- **Styling**: Tailwind CSS 4
-- **Icons**: React Icons (Feather Icons)
 
 ## 📊 Algorithm Details
 
@@ -148,6 +95,5 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 ---
 
 <div align="center">
-  <p>Made with ❤️ by Krishna Singha</p>
   <p>⭐ Star this repository if you found it helpful!</p>
 </div>

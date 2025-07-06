@@ -50,7 +50,7 @@ export default function DecompressionForm() {
   const handleDecompress = useCallback(async () => {
     const trimmedEncoded = encodedInput.trim();
     const trimmedKey = recoveryKey.trim();
-    
+
     if (!trimmedEncoded || !trimmedKey) {
       alert("Please provide BOTH encoded text and key.");
       return;
@@ -65,20 +65,20 @@ export default function DecompressionForm() {
     setIsLoading(true);
     setLoadingProgress(0);
     setLoadingStage('Initializing...');
-    
+
     try {
       setLoadingStage('Parsing recovery key...');
       setLoadingProgress(20);
-      
+
       const tree = parseRecoveryKey(trimmedKey);
       setTreeRoot(tree);
-      
+
       setLoadingStage('Decoding data...');
       setLoadingProgress(40);
-      
+
       const isLargeFile = trimmedEncoded.length > 50000; // Reduced threshold for better responsiveness
       let plain: string;
-      
+
       if (isLargeFile) {
         // Use async decoding for large files
         plain = await decodeAsync(trimmedEncoded, tree, (progress) => {
@@ -91,11 +91,11 @@ export default function DecompressionForm() {
         plain = decode(trimmedEncoded, tree);
         setLoadingProgress(90);
       }
-      
+
       if (!plain) {
         throw new Error('Decoding resulted in empty output');
       }
-      
+
       setLoadingStage('Complete!');
       setLoadingProgress(100);
       setDecodedOutput(plain);
@@ -118,6 +118,8 @@ export default function DecompressionForm() {
     setEncodedInput('');
     setIsUploadedEncoded(false);
     setEncodedFilename('');
+    setDecodedOutput('');
+    setTreeRoot(null);
   }, [toUploadEncoded]);
 
   const handleKeyUploadToggle = useCallback(() => {
@@ -125,6 +127,8 @@ export default function DecompressionForm() {
     setRecoveryKey('');
     setIsUploadedKey(false);
     setKeyFilename('');
+    setDecodedOutput('');
+    setTreeRoot(null);
   }, [toUploadKey]);
 
   const handleEncodedFile = useCallback((file: File) => {
@@ -183,6 +187,8 @@ export default function DecompressionForm() {
     setIsCopied(null);
     setIsUploadedEncoded(false);
     setEncodedFilename('');
+    setDecodedOutput('');
+    setTreeRoot(null);
   }, []);
 
   const handleClearKey = useCallback(() => {
@@ -191,6 +197,8 @@ export default function DecompressionForm() {
     setIsCopied(null);
     setIsUploadedKey(false);
     setKeyFilename('');
+    setDecodedOutput('');
+    setTreeRoot(null);
   }, []);
 
   return (
@@ -373,7 +381,7 @@ export default function DecompressionForm() {
                     {loadingStage} ({loadingProgress}%)
                   </div>
                   <div className="w-full bg-background-secondary rounded-full h-2">
-                    <div 
+                    <div
                       className="bg-gradient-to-r from-blue-500 to-purple-500 h-2 rounded-full transition-all duration-300"
                       style={{ width: `${loadingProgress}%` }}
                     />
@@ -388,10 +396,10 @@ export default function DecompressionForm() {
             </>
           )}
         </button>
-        
+
         {encodedInput.length > 50000 && !isLoading && (
           <p className="text-sm text-text-tertiary mt-2 text-center">
-            Large file detected ({Math.floor(encodedInput.length / 8000)} KB compressed) - 
+            Large file detected ({Math.floor(encodedInput.length / 8000)} KB compressed) -
             processing will show progress
           </p>
         )}
@@ -400,6 +408,10 @@ export default function DecompressionForm() {
       {/* Output */}
       {decodedOutput && (
         <div className="w-full max-w-4xl mt-8 space-y-6">
+          <DecompressionStats
+            encodedBits={encodedInput.length}
+            decodedChars={decodedOutput.length}
+          />
           <OutputDisplay
             title="Decompressed Text"
             content={decodedOutput}
@@ -408,17 +420,13 @@ export default function DecompressionForm() {
             onDownload={() => handleDownload('decompressed.txt', decodedOutput)}
             color="text-emerald-400"
           />
-          
-          {/* Decompression Statistics */}
-          <DecompressionStats
-            encodedBits={encodedInput.length}
-            decodedChars={decodedOutput.length}
-          />
         </div>
       )}
 
       {/* Huffman Tree Visualization */}
-      <LazyHuffmanTree root={treeRoot} />
+      {decodedOutput && treeRoot && (
+        <LazyHuffmanTree root={treeRoot} />
+      )}
     </>
   );
 }

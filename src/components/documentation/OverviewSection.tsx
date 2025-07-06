@@ -44,8 +44,8 @@ export default function OverviewSection() {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {[
             { icon: FiCode, title: "Large File Optimization", desc: "Chunked processing and async operations handle 30MB+ files with real-time progress tracking" },
-            { icon: FiUnlock, title: "Binary Recovery Keys", desc: "Ultra-compact Base64-encoded keys that are 75% smaller with automatic format detection" },
-            { icon: FiDownload, title: "Multiple Export Formats", desc: "Download compressed files, recovery keys, or complete ZIP bundles with proper metadata" },
+            { icon: FiUnlock, title: "Recovery Keys", desc: "Ultra-compact Base64-encoded keys that are 75% smaller with automatic format detection" },
+            { icon: FiDownload, title: "Multiple Export Formats", desc: "Download compressed files, recovery keys, or complete ZIP bundles" },
             { icon: FiInfo, title: "Real-time Tree Visualization", desc: "Interactive Huffman tree display with detailed algorithm insights" },
             { icon: FiZap, title: "Client-Side Processing", desc: "100% local processing with progress indicators - no server required, maximum privacy" },
             { icon: FiShield, title: "Data Integrity Checks", desc: "Automatic round-trip testing and comprehensive validation ensures perfect reconstruction" },
@@ -54,7 +54,7 @@ export default function OverviewSection() {
               <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-emerald-500/20 to-blue-500/20 flex items-center justify-center">
                 <feature.icon className="w-5 h-5 text-text-accent" />
               </div>
-              <div>
+              <div className='w-full'>
                 <h3 className="font-semibold text-text-primary mb-2">{feature.title}</h3>
                 <p className="text-text-tertiary text-sm">{feature.desc}</p>
               </div>

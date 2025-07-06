@@ -66,9 +66,6 @@ export default function CompressionSection() {
             <pre className="p-4 bg-background-elevated-secondary rounded-lg text-pink-400 font-mono text-sm overflow-x-auto">
               AAABaAFoAWUBbAFvAUIBIAF3AXIBZAFmAXM...
             </pre>
-            <p className="text-xs text-text-tertiary mt-2">
-              New binary format - 75% smaller than legacy text format
-            </p>
           </div>
         </div>
       </div>
