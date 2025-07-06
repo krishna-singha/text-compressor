@@ -170,16 +170,6 @@ export default function CompressionForm() {
     // Add recovery key
     zip.file('recovery-key.txt', recoveryKey);
 
-    // Add metadata
-    const metadata = {
-      originalSize: textInput.length,
-      compressedSize: Math.ceil(encodedOutput.length / 8),
-      compressionRatio: ((1 - (encodedOutput.length / 8) / textInput.length) * 100).toFixed(2) + '%',
-      timestamp: new Date().toISOString(),
-      algorithm: 'Huffman Coding (Binary Format)',
-      uniqueCharacters: new Set(textInput).size
-    };
-
     zip.generateAsync({ type: 'blob' }).then((blob) => {
       const url = URL.createObjectURL(blob);
       const link = document.createElement('a');
@@ -188,7 +178,7 @@ export default function CompressionForm() {
       link.click();
       URL.revokeObjectURL(url);
     });
-  }, [encodedOutput, recoveryKey, textInput]);
+  }, [encodedOutput, recoveryKey]);
 
   const handleUploadToggle = useCallback(() => {
     setToUpload(!toUpload);
