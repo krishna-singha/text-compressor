@@ -24,9 +24,11 @@ export default function DecompressionForm() {
 
   const [toUploadEncoded, setToUploadEncoded] = useState(true);
   const [toUploadKey, setToUploadKey] = useState(true);
+  const [isUploadingKey, setIsUploadingKey] = useState(false);
 
   const [isUploadedEncoded, setIsUploadedEncoded] = useState(false);
   const [isUploadedKey, setIsUploadedKey] = useState(false);
+  const [isUploadingEncoded, setIsUploadingEncoded] = useState(false);
 
   const [encodedFilename, setEncodedFilename] = useState('');
   const [keyFilename, setKeyFilename] = useState('');
@@ -132,6 +134,7 @@ export default function DecompressionForm() {
   }, [toUploadKey]);
 
   const handleEncodedFile = useCallback((file: File) => {
+    setIsUploadingEncoded(true);
     const reader = new FileReader();
     reader.onload = () => {
       const buffer = reader.result as ArrayBuffer;
@@ -145,19 +148,27 @@ export default function DecompressionForm() {
       setEncodedInput(bitString);
       setEncodedFilename(file.name);
       setIsUploadedEncoded(true);
+      setIsUploadingEncoded(false);
     };
     reader.onerror = () => {
       console.error("Failed to read encoded file.");
       alert("Error reading file.");
+      setIsUploadingEncoded(false);
     };
     reader.readAsArrayBuffer(file);
   }, []);
 
   const handleKeyFile = useCallback((file: File) => {
+    setIsUploadingKey(true);
     file.text().then((text) => {
       setRecoveryKey(text.trim());
       setKeyFilename(file.name);
       setIsUploadedKey(true);
+    }).catch((err) => {
+      console.error("Failed to read key file:", err);
+      alert("Error reading key file.");
+    }).finally(() => {
+      setIsUploadingKey(false);
     });
   }, []);
 
@@ -243,7 +254,13 @@ export default function DecompressionForm() {
                 onDragOver={(e: DragEvent<HTMLDivElement>) => e.preventDefault()}
                 className="flex flex-col items-center justify-center h-64 p-8 rounded-xl border-2 border-dashed border-border-default hover:border-border-accent transition-all duration-300 group"
               >
-                {!isUploadedEncoded ? (
+
+                {isUploadingEncoded ? (
+                  <div className="flex flex-col items-center">
+                    <div className="spinner mb-3" />
+                    <p className="text-text-secondary text-sm">Reading file...</p>
+                  </div>
+                ) : !isUploadedEncoded ? (
                   <div className="text-center">
                     <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-gradient-to-br from-blue-500/20 to-purple-500/20 flex items-center justify-center group-hover:scale-110 transition-transform">
                       <FiFile className="w-8 h-8 text-text-blue" />
@@ -293,7 +310,12 @@ export default function DecompressionForm() {
           />
 
           <div className="mt-6">
-            {!toUploadKey ? (
+            {isUploadingKey ? (
+              <div className="flex flex-col items-center">
+                <div className="spinner mb-3" />
+                <p className="text-text-secondary text-sm">Reading file...</p>
+              </div>
+            ) : !toUploadKey ? (
               <div className="space-y-4">
                 <label className="block text-sm font-medium text-text-secondary">
                   Enter recovery key

@@ -27,11 +27,12 @@ export default function CompressionForm() {
   const [filename, setFilename] = useState('');
   const [toUpload, setToUpload] = useState(false);
   const [isUploaded, setIsUploaded] = useState(false);
+  const [isUploadingFile, setIsUploadingFile] = useState(false);
 
   const handleCopy = useCallback((payload: string, tag: 'encoded' | 'key') => {
     navigator.clipboard.writeText(payload);
     setIsCopied(tag);
-    setTimeout(() => setIsCopied(null), 2_000);
+    setTimeout(() => setIsCopied(null), 2000);
   }, []);
 
   const handleDownload = useCallback((name: string, payload: string, binary = false) => {
@@ -47,13 +48,11 @@ export default function CompressionForm() {
 
   const handleCompress = useCallback(async () => {
     const trimmedInput = textInput.trim();
-
     if (trimmedInput.length < 10) {
       alert('Please enter at least 10 characters.');
       return;
     }
 
-    // Check for unique characters
     const uniqueChars = new Set(trimmedInput).size;
     if (uniqueChars < 2) {
       alert('Text must contain at least 2 different characters for effective compression.');
@@ -65,14 +64,12 @@ export default function CompressionForm() {
     setLoadingStage('Initializing...');
 
     try {
-      const isLargeFile = trimmedInput.length > 50000; // Reduced threshold for async processing
+      const isLargeFile = trimmedInput.length > 50000;
 
       if (isLargeFile) {
-        // Use async processing for large files to prevent UI blocking
         setLoadingStage('Analyzing character frequencies...');
-
         const tree = await buildHuffmanTreeAsync(trimmedInput, (progress) => {
-          setLoadingProgress(Math.floor(progress * 0.4)); // 40% for tree building
+          setLoadingProgress(Math.floor(progress * 0.4));
           if (progress < 30) setLoadingStage('Analyzing character frequencies...');
           else if (progress < 90) setLoadingStage('Building compression tree...');
           else setLoadingStage('Finalizing tree structure...');
@@ -80,28 +77,21 @@ export default function CompressionForm() {
 
         setLoadingStage('Generating compression codes...');
         setLoadingProgress(40);
-
         const codes = generateCodes(tree);
 
         setLoadingStage('Encoding text...');
         setLoadingProgress(50);
-
         const bits = await encodeAsync(trimmedInput, codes, (progress) => {
-          setLoadingProgress(50 + Math.floor(progress * 0.3)); // 30% for encoding
+          setLoadingProgress(50 + Math.floor(progress * 0.3));
         });
 
         setLoadingStage('Validating compression...');
         setLoadingProgress(80);
-
-        // Test round-trip to ensure correctness
         const testDecode = decode(bits, tree);
-        if (testDecode !== trimmedInput) {
-          throw new Error('Encoding/decoding mismatch - compression failed');
-        }
+        if (testDecode !== trimmedInput) throw new Error('Encoding/decoding mismatch');
 
         setLoadingStage('Generating recovery key...');
         setLoadingProgress(90);
-
         const recoveryKeyResult = createRecoveryKey(tree);
 
         setLoadingStage('Complete!');
@@ -111,31 +101,19 @@ export default function CompressionForm() {
         setRecoveryKey(recoveryKeyResult);
         setTreeRoot(tree);
       } else {
-        // Use synchronous processing for smaller files
         setLoadingStage('Building compression tree...');
         setLoadingProgress(25);
-
         const tree = buildHuffmanTree(trimmedInput);
 
         setLoadingStage('Generating codes...');
         setLoadingProgress(50);
-
         const codes = generateCodes(tree);
         const bits = encode(trimmedInput, codes);
 
         setLoadingStage('Validating...');
         setLoadingProgress(75);
-
-        // Validate that encoding actually worked
-        if (!bits || bits.length === 0) {
-          throw new Error('Failed to generate encoded output');
-        }
-
-        // Test round-trip to ensure correctness
         const testDecode = decode(bits, tree);
-        if (testDecode !== trimmedInput) {
-          throw new Error('Encoding/decoding mismatch - compression failed');
-        }
+        if (testDecode !== trimmedInput) throw new Error('Encoding/decoding mismatch');
 
         setLoadingStage('Complete!');
         setLoadingProgress(100);
@@ -144,11 +122,8 @@ export default function CompressionForm() {
         setRecoveryKey(createRecoveryKey(tree));
         setTreeRoot(tree);
       }
-    }
-    catch (error) {
-      console.error('Compression error:', error);
-      const errorMessage = error instanceof Error ? error.message : 'An unknown error occurred';
-      alert(`Compression failed: ${errorMessage}. Please try again.`);
+    } catch (error) {
+      alert(`Compression failed: ${(error as Error).message}`);
       setEncodedOutput('');
       setRecoveryKey('');
       setTreeRoot(null);
@@ -162,14 +137,9 @@ export default function CompressionForm() {
 
   const handleZipDownload = useCallback(() => {
     const zip = new JSZip();
-
-    // Add compressed binary file
     const binaryData = bitStringToUint8Array(encodedOutput);
     zip.file('compressed.huff', binaryData);
-
-    // Add recovery key
     zip.file('recovery-key.txt', recoveryKey);
-
     zip.generateAsync({ type: 'blob' }).then((blob) => {
       const url = URL.createObjectURL(blob);
       const link = document.createElement('a');
@@ -191,10 +161,13 @@ export default function CompressionForm() {
   }, [toUpload]);
 
   const handleFile = useCallback((file: File) => {
+    setIsUploadingFile(true);
     file.text().then((text) => {
       setTextInput(text);
       setFilename(file.name);
       setIsUploaded(true);
+    }).finally(() => {
+      setIsUploadingFile(false);
     });
   }, []);
 
@@ -220,11 +193,9 @@ export default function CompressionForm() {
 
   const getCompressionStats = useCallback(() => {
     if (!textInput || !encodedOutput) return null;
-
     const originalSize = textInput.length;
     const compressedSize = Math.ceil(encodedOutput.length / 8);
     const ratio = ((1 - compressedSize / originalSize) * 100);
-
     return {
       originalSize,
       compressedSize,
@@ -237,22 +208,14 @@ export default function CompressionForm() {
 
   return (
     <>
-      {/* Input Section */}
       <section className="w-full max-w-4xl">
         <div className="card">
-          <ToggleUploadButton
-            heading="Input Text"
-            type=".txt"
-            toUpload={toUpload}
-            onToggle={handleUploadToggle}
-          />
+          <ToggleUploadButton heading="Input Text" type=".txt" toUpload={toUpload} onToggle={handleUploadToggle} />
 
           <div className="mt-6">
             {!toUpload ? (
               <div className="space-y-4">
-                <label className="block text-sm font-medium text-text-secondary">
-                  Enter text to compress
-                </label>
+                <label className="block text-sm font-medium text-text-secondary">Enter text to compress</label>
                 <DebouncedTextarea
                   className="input-base resize-none h-64"
                   placeholder="Type or paste your text here (minimum 10 characters)..."
@@ -260,31 +223,35 @@ export default function CompressionForm() {
                   onChange={setTextInput}
                   delay={500}
                 />
-                <div className="flex justify-between items-center text-sm text-text-quaternary">
+                <div className="flex justify-between text-sm text-text-quaternary">
                   <span>{formatSize(textInput.length)} ({textInput.length} chars)</span>
-                  {textInput.length >= 10 && new Set(textInput).size >= 2 && (
+                  {textInput.length >= 10 && new Set(textInput).size >= 2 ? (
                     <span className="text-text-status-success flex items-center">
-                      <IoCheckmark className="mr-1" />
-                      Ready for compression
+                      <IoCheckmark className="mr-1" /> Ready for compression
                     </span>
-                  )}
-                  {textInput.length > 0 && textInput.length < 10 && (
-                    <span className="text-text-status-warning">Need {10 - textInput.length} more characters</span>
-                  )}
-                  {textInput.length >= 10 && new Set(textInput).size < 2 && (
-                    <span className="text-text-status-warning">Need more unique characters</span>
-                  )}
+                  ) : textInput.length > 0 ? (
+                    <span className="text-text-status-warning">
+                      {textInput.length < 10
+                        ? `Need ${10 - textInput.length} more characters`
+                        : 'Need more unique characters'}
+                    </span>
+                  ) : null}
                 </div>
               </div>
             ) : (
               <div
                 onDrop={handleDrop}
-                onDragOver={(e: DragEvent<HTMLDivElement>) => e.preventDefault()}
+                onDragOver={(e) => e.preventDefault()}
                 className="flex flex-col items-center justify-center h-64 p-8 rounded-xl border-2 border-dashed border-border-default hover:border-border-accent transition-all duration-300 group"
               >
-                {!isUploaded ? (
+                {isUploadingFile ? (
+                  <div className="flex flex-col items-center">
+                    <div className="spinner mb-3" />
+                    <p className="text-text-secondary text-sm">Reading file...</p>
+                  </div>
+                ) : !isUploaded ? (
                   <div className="text-center">
-                    <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-gradient-to-br from-emerald-500/20 to-blue-500/20 flex items-center justify-center group-hover:scale-110 transition-transform">
+                    <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-gradient-to-br from-emerald-500/20 to-blue-500/20 flex items-center justify-center">
                       <IoDocumentText className="w-8 h-8 text-text-accent" />
                     </div>
                     <p className="text-lg text-text-secondary mb-2">Drop your .txt file here</p>
@@ -309,10 +276,7 @@ export default function CompressionForm() {
                       <p className="font-medium text-text-primary">{filename}</p>
                       <p className="text-sm text-text-tertiary">{formatSize(textInput.length)} loaded</p>
                     </div>
-                    <button
-                      onClick={handleClear}
-                      className="w-8 h-8 rounded-full bg-background-secondary hover:bg-red-500/20 flex items-center justify-center transition-colors group"
-                    >
+                    <button onClick={handleClear} className="w-8 h-8 rounded-full bg-background-secondary hover:bg-red-500/20 flex items-center justify-center group">
                       <IoClose className="w-5 h-5 text-text-tertiary group-hover:text-red-400" />
                     </button>
                   </div>
@@ -337,17 +301,15 @@ export default function CompressionForm() {
                 Compressing...
               </div>
               {loadingProgress > 0 && (
-                <div className="w-full">
-                  <div className="text-xs text-center mb-1">
-                    {loadingStage} ({loadingProgress}%)
-                  </div>
+                <>
+                  <div className="text-xs text-center mb-1">{loadingStage} ({loadingProgress}%)</div>
                   <div className="w-full bg-background-secondary rounded-full h-2">
                     <div
-                      className="bg-gradient-to-r from-emerald-500 to-blue-500 h-2 rounded-full transition-all duration-300"
+                      className="bg-gradient-to-r from-emerald-500 to-blue-500 h-2 rounded-full"
                       style={{ width: `${loadingProgress}%` }}
                     />
                   </div>
-                </div>
+                </>
               )}
             </div>
           ) : (
@@ -357,15 +319,15 @@ export default function CompressionForm() {
             </>
           )}
         </button>
-
-        {textInput.length > 50000 && !isLoading && (
-          <p className="text-sm text-text-tertiary mt-2 text-center">
-            Large file detected ({formatSize(textInput.length)}) - processing will show progress
-          </p>
-        )}
       </div>
 
-      {/* Compression Statistics */}
+      {textInput.length > 50000 && !isLoading && (
+        <p className="text-sm text-text-tertiary mt-2 text-center">
+          Large file detected ({formatSize(textInput.length)}) - processing will show progress
+        </p>
+      )}
+
+      {/* Compression Stats */}
       {compressionStats && (
         <CompressionStats
           originalSize={compressionStats.originalSize}
@@ -375,7 +337,7 @@ export default function CompressionForm() {
         />
       )}
 
-      {/* Output Sections */}
+      {/* Output */}
       {encodedOutput && (
         <div className="w-full max-w-4xl mt-8 space-y-6">
           <OutputDisplay
@@ -386,7 +348,6 @@ export default function CompressionForm() {
             onDownload={() => handleDownload('compressed.huff', encodedOutput, true)}
             color="text-emerald-400"
           />
-
           <OutputDisplay
             title="Recovery Key"
             content={recoveryKey}
@@ -395,13 +356,8 @@ export default function CompressionForm() {
             onDownload={() => handleDownload('recovery-key.txt', recoveryKey)}
             color="text-pink-400"
           />
-
-          {/* Download All Button */}
           <div className="flex justify-center">
-            <button
-              onClick={handleZipDownload}
-              className="btn-base btn-secondary flex items-center px-6 py-3 rounded-lg"
-            >
+            <button onClick={handleZipDownload} className="btn-base btn-secondary flex items-center px-6 py-3 rounded-lg">
               <FiArchive className="mr-2" />
               Download Complete Package (.zip)
             </button>
@@ -409,7 +365,6 @@ export default function CompressionForm() {
         </div>
       )}
 
-      {/* Huffman Tree Visualization */}
       {encodedOutput && recoveryKey && treeRoot && (
         <LazyHuffmanTree root={treeRoot} />
       )}
