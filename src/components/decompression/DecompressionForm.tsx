@@ -1,5 +1,6 @@
 "use client";
 
+import { DragEvent, useState, useCallback, useRef, useMemo } from 'react';
 import LazyHuffmanTree from "@/components/visualization/LazyHuffmanTree";
 import OutputDisplay from "@/components/common/OutputDisplay";
 import ToggleUploadButton from "@/components/common/ToggleUploadButton";
@@ -8,9 +9,11 @@ import DecompressionStats from "./DecompressionStats";
 import { decode, decodeAsync } from "@/core/algorithms/huffman-compression";
 import { parseRecoveryKey } from "@/core/algorithms/huffman-tree";
 import type { Node } from "@/types/huffman.types";
-import { DragEvent, useState, useCallback } from 'react';
 import { FiFile, FiKey, FiUnlock, FiUpload } from 'react-icons/fi';
 import { IoCheckmark, IoClose } from "react-icons/io5";
+
+const MAX_ENCODED_FILE_SIZE = 100 * 1024 * 1024;  // 100mb
+const MAX_KEY_FILE_SIZE = 5 * 1024 * 1024;  // 5mb
 
 export default function DecompressionForm() {
   const [encodedInput, setEncodedInput] = useState("");
@@ -25,13 +28,28 @@ export default function DecompressionForm() {
   const [toUploadEncoded, setToUploadEncoded] = useState(true);
   const [toUploadKey, setToUploadKey] = useState(true);
   const [isUploadingKey, setIsUploadingKey] = useState(false);
-
   const [isUploadedEncoded, setIsUploadedEncoded] = useState(false);
   const [isUploadedKey, setIsUploadedKey] = useState(false);
   const [isUploadingEncoded, setIsUploadingEncoded] = useState(false);
-
   const [encodedFilename, setEncodedFilename] = useState('');
   const [keyFilename, setKeyFilename] = useState('');
+
+  const cancelRef = useRef({ cancelled: false });
+  const cancelDecompression = () => {
+    cancelRef.current.cancelled = true;
+  };
+
+  const isLargeFile = useMemo(() => encodedInput.length > 50000, [encodedInput]);
+
+  const encodedBitInfo = useMemo(() => ({
+    bits: encodedInput.length,
+    loaded: encodedInput.length > 0,
+  }), [encodedInput]);
+
+  const recoveryKeyInfo = useMemo(() => ({
+    length: recoveryKey.length,
+    loaded: recoveryKey.length > 0,
+  }), [recoveryKey]);
 
   const handleCopy = useCallback((content: string, key: 'decoded' | 'key') => {
     navigator.clipboard.writeText(content);
@@ -58,13 +76,13 @@ export default function DecompressionForm() {
       return;
     }
 
-    // Validate encoded input contains only 0s and 1s
     if (!/^[01]+$/.test(trimmedEncoded)) {
       alert("Encoded text must contain only 0s and 1s.");
       return;
     }
 
     setIsLoading(true);
+    cancelRef.current.cancelled = false;
     setLoadingProgress(0);
     setLoadingStage('Initializing...');
 
@@ -78,33 +96,30 @@ export default function DecompressionForm() {
       setLoadingStage('Decoding data...');
       setLoadingProgress(40);
 
-      const isLargeFile = trimmedEncoded.length > 50000; // Reduced threshold for better responsiveness
       let plain: string;
 
       if (isLargeFile) {
-        // Use async decoding for large files
         plain = await decodeAsync(trimmedEncoded, tree, (progress) => {
-          setLoadingProgress(40 + Math.floor(progress * 0.5)); // 50% for decoding
-          if (progress < 50) setLoadingStage('Decoding data...');
-          else setLoadingStage('Finalizing output...');
+          if (cancelRef.current.cancelled) throw new Error('Cancelled');
+          const percent = Math.floor(progress * 50);
+          const totalProgress = Math.min(90, 40 + percent);
+          setLoadingProgress(totalProgress);
+          setLoadingStage(progress < 0.5 ? 'Decoding data...' : 'Finalizing output...');
         });
       } else {
-        // Use synchronous decoding for smaller files
         plain = decode(trimmedEncoded, tree);
         setLoadingProgress(90);
       }
 
-      if (!plain) {
-        throw new Error('Decoding resulted in empty output');
-      }
+      if (cancelRef.current.cancelled) throw new Error('Cancelled');
+      if (!plain) throw new Error('Decoding resulted in empty output');
 
-      setLoadingStage('Complete!');
-      setLoadingProgress(100);
       setDecodedOutput(plain);
+      setLoadingProgress(100);
+      setLoadingStage('Complete!');
     } catch (err) {
       console.error(err);
-      const errorMessage = err instanceof Error ? err.message : 'Unknown error';
-      alert(`Failed to decode: ${errorMessage}. Please ensure the key and encoded text match.`);
+      alert(`Failed to decode: ${err instanceof Error ? err.message : 'Unknown error'}`);
       setDecodedOutput("");
       setTreeRoot(null);
       setIsCopied(null);
@@ -113,38 +128,40 @@ export default function DecompressionForm() {
       setLoadingProgress(0);
       setLoadingStage('');
     }
-  }, [encodedInput, recoveryKey]);
+  }, [encodedInput, recoveryKey, isLargeFile]);
 
   const handleEncodedUploadToggle = useCallback(() => {
-    setToUploadEncoded(!toUploadEncoded);
+    cancelDecompression();
+    setToUploadEncoded(prev => !prev);
     setEncodedInput('');
     setIsUploadedEncoded(false);
     setEncodedFilename('');
     setDecodedOutput('');
     setTreeRoot(null);
-  }, [toUploadEncoded]);
+  }, []);
 
   const handleKeyUploadToggle = useCallback(() => {
-    setToUploadKey(!toUploadKey);
+    cancelDecompression();
+    setToUploadKey(prev => !prev);
     setRecoveryKey('');
     setIsUploadedKey(false);
     setKeyFilename('');
     setDecodedOutput('');
     setTreeRoot(null);
-  }, [toUploadKey]);
+  }, []);
 
   const handleEncodedFile = useCallback((file: File) => {
+    if (file.size > MAX_ENCODED_FILE_SIZE) {
+      alert("Encoded file exceeds 100MB limit.");
+      return;
+    }
+    
     setIsUploadingEncoded(true);
     const reader = new FileReader();
     reader.onload = () => {
       const buffer = reader.result as ArrayBuffer;
       const uint8 = new Uint8Array(buffer);
-
-      // Convert binary bytes to bit string
-      const bitString = Array.from(uint8)
-        .map(byte => byte.toString(2).padStart(8, '0'))
-        .join('');
-
+      const bitString = Array.from(uint8, byte => byte.toString(2).padStart(8, '0')).join('');
       setEncodedInput(bitString);
       setEncodedFilename(file.name);
       setIsUploadedEncoded(true);
@@ -159,58 +176,54 @@ export default function DecompressionForm() {
   }, []);
 
   const handleKeyFile = useCallback((file: File) => {
+    if (file.size > MAX_KEY_FILE_SIZE) {
+      alert("Key file exceeds 5MB limit.");
+      return;
+    }
+
     setIsUploadingKey(true);
-    file.text().then((text) => {
+    file.text().then(text => {
       setRecoveryKey(text.trim());
       setKeyFilename(file.name);
       setIsUploadedKey(true);
-    }).catch((err) => {
+    }).catch(err => {
       console.error("Failed to read key file:", err);
       alert("Error reading key file.");
-    }).finally(() => {
-      setIsUploadingKey(false);
-    });
+    }).finally(() => setIsUploadingKey(false));
   }, []);
 
   const handleDropEncoded = useCallback((e: DragEvent<HTMLDivElement>) => {
     e.preventDefault();
     const file = e.dataTransfer.files[0];
-    if (file && file.name.endsWith('.huff')) {
-      handleEncodedFile(file);
-    } else {
-      alert("Please drop a valid .huff file.");
-    }
+    file?.name.endsWith('.huff') ? handleEncodedFile(file) : alert("Please drop a valid .huff file.");
   }, [handleEncodedFile]);
 
   const handleDropKey = useCallback((e: DragEvent<HTMLDivElement>) => {
     e.preventDefault();
     const file = e.dataTransfer.files[0];
-    if (file && file.type === 'text/plain') {
-      handleKeyFile(file);
-    } else {
-      alert("Please drop a valid .txt file.");
-    }
+    file?.type === 'text/plain' ? handleKeyFile(file) : alert("Please drop a valid .txt file.");
   }, [handleKeyFile]);
 
   const handleClearEncoded = useCallback(() => {
+    cancelDecompression();
     setEncodedInput('');
     setTreeRoot(null);
     setIsCopied(null);
     setIsUploadedEncoded(false);
     setEncodedFilename('');
     setDecodedOutput('');
-    setTreeRoot(null);
   }, []);
 
   const handleClearKey = useCallback(() => {
+    cancelDecompression();
     setRecoveryKey('');
     setTreeRoot(null);
     setIsCopied(null);
     setIsUploadedKey(false);
     setKeyFilename('');
     setDecodedOutput('');
-    setTreeRoot(null);
   }, []);
+
 
   return (
     <>

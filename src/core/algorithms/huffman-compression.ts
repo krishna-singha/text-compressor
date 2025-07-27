@@ -1,317 +1,203 @@
 import { Node } from "@/types/huffman.types";
 
-// Optimized chunked processing for large files
-const CHUNK_SIZE = 10000; // Reduced chunk size for better memory management and responsiveness
-const PROGRESS_UPDATE_FREQUENCY = 5; // Update progress every 5 chunks instead of 10
+// Constants for chunk size and progress update frequency
+const CHUNK_SIZE = 10000;
+const PROGRESS_UPDATE_FREQUENCY = 5;
 
+// Builds a Huffman tree from the given text, returning the root node.
 export function buildHuffmanTree(text: string): Node {
-  // Handle edge cases
   if (!text) throw new Error("Input text cannot be empty");
-  if (text.length === 1) {
-    // Special case for single character
-    return { char: text, freq: 1 };
-  }
+  if (text.length === 1) return { char: text, freq: 1 };
 
-  // Step 1: Count frequency of each character (optimized for large files)
   const freqMap = new Map<string, number>();
-  
-  // Process in chunks to avoid blocking the UI for large files
   for (let i = 0; i < text.length; i += CHUNK_SIZE) {
-    const chunk = text.slice(i, i + CHUNK_SIZE);
-    for (const ch of chunk) {
+    for (const ch of text.slice(i, i + CHUNK_SIZE)) {
       freqMap.set(ch, (freqMap.get(ch) || 0) + 1);
     }
   }
 
-  // Step 2: Create initial heap (array of nodes) - sorted once initially
-  const nodes: Node[] = [...freqMap.entries()]
-    .map(([char, freq]) => ({ char, freq }))
+  const nodes: Node[] = Array.from(freqMap, ([char, freq]) => ({ char, freq }))
     .sort((a, b) => a.freq - b.freq);
 
-  // Step 3: Build the Huffman Tree using optimized insertion
   while (nodes.length > 1) {
-    // Take two nodes with smallest frequencies (already sorted)
     const left = nodes.shift()!;
     const right = nodes.shift()!;
+    const newNode: Node = { freq: left.freq + right.freq, left, right };
 
-    // Create a new parent node
-    const newNode: Node = {
-      freq: left.freq + right.freq,
-      left,
-      right,
-    };
-
-    // Binary search for insertion position (more efficient)
     let low = 0, high = nodes.length;
     while (low < high) {
-      const mid = Math.floor((low + high) / 2);
-      if (nodes[mid].freq <= newNode.freq) {
-        low = mid + 1;
-      } else {
-        high = mid;
-      }
+      const mid = (low + high) >>> 1;
+      if (nodes[mid].freq <= newNode.freq) low = mid + 1;
+      else high = mid;
     }
     nodes.splice(low, 0, newNode);
   }
 
-  // Final node is the root of the Huffman Tree
   return nodes[0];
 }
 
-// Async version for large files
+// Asynchronously builds a Huffman tree from the given text, reporting progress.
 export async function buildHuffmanTreeAsync(
-  text: string, 
+  text: string,
   onProgress?: (progress: number) => void
 ): Promise<Node> {
-  // Handle edge cases
   if (!text) throw new Error("Input text cannot be empty");
-  if (text.length === 1) {
-    return { char: text, freq: 1 };
-  }
+  if (text.length === 1) return { char: text, freq: 1 };
 
-  // Step 1: Count frequency of each character with progress reporting
   const freqMap = new Map<string, number>();
   const totalChunks = Math.ceil(text.length / CHUNK_SIZE);
-  
+
   for (let i = 0; i < text.length; i += CHUNK_SIZE) {
-    const chunk = text.slice(i, i + CHUNK_SIZE);
-    for (const ch of chunk) {
+    for (const ch of text.slice(i, i + CHUNK_SIZE)) {
       freqMap.set(ch, (freqMap.get(ch) || 0) + 1);
     }
-    
-    // Report progress
-    const currentChunk = Math.floor(i / CHUNK_SIZE) + 1;
-    onProgress?.(Math.floor((currentChunk / totalChunks) * 30)); // 30% for frequency analysis
-    
-    // Allow event loop to breathe more frequently for large files
-    if (currentChunk % PROGRESS_UPDATE_FREQUENCY === 0) { // Use constant for better control
-      await new Promise(resolve => setTimeout(resolve, 0));
+    const progress = ((i + CHUNK_SIZE) / text.length) * 30;
+    onProgress?.(Math.min(30, Math.floor(progress)));
+    if ((i / CHUNK_SIZE + 1) % PROGRESS_UPDATE_FREQUENCY === 0) {
+      await new Promise(r => setTimeout(r, 0));
     }
   }
 
-  onProgress?.(40); // Frequency analysis complete
-
-  // Step 2: Create initial heap
-  const nodes: Node[] = [...freqMap.entries()]
-    .map(([char, freq]) => ({ char, freq }))
+  onProgress?.(40);
+  const nodes: Node[] = Array.from(freqMap, ([char, freq]) => ({ char, freq }))
     .sort((a, b) => a.freq - b.freq);
 
-  onProgress?.(50); // Initial sorting complete
-
-  // Step 3: Build tree with progress reporting
+  onProgress?.(50);
   const totalNodes = nodes.length;
-  let processedNodes = 0;
+  let processed = 0;
 
   while (nodes.length > 1) {
     const left = nodes.shift()!;
     const right = nodes.shift()!;
+    const newNode: Node = { freq: left.freq + right.freq, left, right };
 
-    const newNode: Node = {
-      freq: left.freq + right.freq,
-      left,
-      right,
-    };
-
-    // Binary search insertion
     let low = 0, high = nodes.length;
     while (low < high) {
-      const mid = Math.floor((low + high) / 2);
-      if (nodes[mid].freq <= newNode.freq) {
-        low = mid + 1;
-      } else {
-        high = mid;
-      }
+      const mid = (low + high) >>> 1;
+      if (nodes[mid].freq <= newNode.freq) low = mid + 1;
+      else high = mid;
     }
     nodes.splice(low, 0, newNode);
+    processed += 2;
 
-    processedNodes += 2;
-    
-    // Report progress (50% to 90% for tree building)
-    if (processedNodes % 100 === 0 || nodes.length === 1) {
-      const treeProgress = (processedNodes / totalNodes) * 40;
-      onProgress?.(50 + Math.min(treeProgress, 40));
-      
-      // Allow event loop to breathe for large trees
-      await new Promise(resolve => setTimeout(resolve, 0));
+    if (processed % 100 === 0 || nodes.length === 1) {
+      const treeProgress = Math.min(40, (processed / totalNodes) * 40);
+      onProgress?.(50 + treeProgress);
+      await new Promise(r => setTimeout(r, 0));
     }
   }
 
-  onProgress?.(100); // Complete
+  onProgress?.(100);
   return nodes[0];
 }
 
+// Generates Huffman codes from the tree, returning a map of characters to their codes.
 export function generateCodes(node: Node, prefix = '', map = new Map<string, string>()): Map<string, string> {
-  // Handle single character case (leaf node without children)
   if (node.char && !node.left && !node.right) {
-    map.set(node.char, prefix || '0'); // Use '0' as default for single character
+    map.set(node.char, prefix || '0');
     return map;
   }
-  
-  if (node.char) {
-    map.set(node.char, prefix);
-  } else {
-    if (node.left) generateCodes(node.left, prefix + '0', map);
-    if (node.right) generateCodes(node.right, prefix + '1', map);
-  }
+  if (node.left) generateCodes(node.left, prefix + '0', map);
+  if (node.right) generateCodes(node.right, prefix + '1', map);
   return map;
 }
 
+// Encodes the input text using the provided Huffman codes, returning the encoded binary string.
 export function encode(text: string, codes: Map<string, string>): string {
   if (!text) return '';
-  
-  // For very large files, use streaming approach with smaller chunks
-  const textLength = text.length;
-  const isVeryLarge = textLength > 500000; // 500KB threshold
-  const chunkSize = isVeryLarge ? 10000 : CHUNK_SIZE; // Smaller chunks for very large files
-  
   const result: string[] = [];
-  
-  // Process in chunks for better performance with large files
-  for (let i = 0; i < textLength; i += chunkSize) {
-    const chunk = text.slice(i, i + chunkSize);
-    const chunkResults: string[] = [];
-    
-    for (const ch of chunk) {
+  const isLarge = text.length > 500000;
+  const chunkSize = isLarge ? 10000 : CHUNK_SIZE;
+
+  for (let i = 0; i < text.length; i += chunkSize) {
+    const chunkCodes: string[] = [];
+    for (const ch of text.slice(i, i + chunkSize)) {
       const code = codes.get(ch);
-      if (code === undefined) {
-        throw new Error(`No Huffman code found for character: '${ch}'`);
-      }
-      chunkResults.push(code);
+      if (!code) throw new Error(`No Huffman code found for '${ch}'`);
+      chunkCodes.push(code);
     }
-    
-    result.push(chunkResults.join(''));
-    
-    // For very large files, hint at garbage collection
-    if (isVeryLarge && i % (chunkSize * 20) === 0) {
-      // Allow garbage collection and event loop breathing
-      if (typeof window !== 'undefined' && 'gc' in window) {
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        (window as any).gc();
-      }
-    }
+    result.push(chunkCodes.join(''));
   }
-  
+
   return result.join('');
 }
 
-// Async version for large files
+// Asynchronously encodes the input text using the provided Huffman codes, reporting progress.
 export async function encodeAsync(
-  text: string, 
+  text: string,
   codes: Map<string, string>,
   onProgress?: (progress: number) => void
 ): Promise<string> {
   if (!text) return '';
-  
   const result: string[] = [];
-  const textLength = text.length;
-  const totalChunks = Math.ceil(textLength / CHUNK_SIZE);
-  
-  for (let i = 0; i < textLength; i += CHUNK_SIZE) {
-    const chunk = text.slice(i, i + CHUNK_SIZE);
-    const chunkResults: string[] = [];
-    
-    for (const ch of chunk) {
+  const totalChunks = Math.ceil(text.length / CHUNK_SIZE);
+
+  for (let i = 0; i < text.length; i += CHUNK_SIZE) {
+    const chunkCodes: string[] = [];
+    for (const ch of text.slice(i, i + CHUNK_SIZE)) {
       const code = codes.get(ch);
-      if (code === undefined) {
-        throw new Error(`No Huffman code found for character: '${ch}'`);
-      }
-      chunkResults.push(code);
+      if (!code) throw new Error(`No Huffman code found for '${ch}'`);
+      chunkCodes.push(code);
     }
-    
-    result.push(chunkResults.join(''));
-    
-    // Report progress
-    const currentChunk = Math.floor(i / CHUNK_SIZE) + 1;
-    onProgress?.(Math.floor((currentChunk / totalChunks) * 100));
-    
-    // Allow event loop to breathe more frequently
-    if (currentChunk % (PROGRESS_UPDATE_FREQUENCY * 2) === 0) { // Less frequent than frequency counting
-      await new Promise(resolve => setTimeout(resolve, 0));
+    result.push(chunkCodes.join(''));
+
+    const progress = ((i + CHUNK_SIZE) / text.length) * 100;
+    onProgress?.(Math.min(100, Math.floor(progress)));
+    if ((i / CHUNK_SIZE + 1) % (PROGRESS_UPDATE_FREQUENCY * 2) === 0) {
+      await new Promise(r => setTimeout(r, 0));
     }
   }
-  
+
   return result.join('');
 }
 
+// Decodes the encoded string using the Huffman tree, returning the original text.
 export function decode(encoded: string, root: Node): string {
   if (!encoded) return '';
-  
-  // Handle single character tree case
-  if (root.char && !root.left && !root.right) {
-    return root.char.repeat(encoded.length);
-  }
-  
-  // For large encoded strings, use array for better performance
+  if (root.char && !root.left && !root.right) return root.char.repeat(encoded.length);
+
   const result: string[] = [];
   let node = root;
-  const encodedLength = encoded.length;
-  
-  for (let i = 0; i < encodedLength; i++) {
-    const bit = encoded[i];
-    if (bit !== '0' && bit !== '1') {
-      throw new Error(`Invalid bit: ${bit}`);
-    }
-    
-    node = bit === '0' ? node.left! : node.right!;
-    
-    if (!node) {
-      throw new Error('Invalid encoded string: reached null node');
-    }
-    
+
+  for (let i = 0; i < encoded.length; i++) {
+    node = encoded[i] === '0' ? node.left! : node.right!;
+    if (!node) throw new Error('Invalid encoded string');
     if (node.char) {
       result.push(node.char);
       node = root;
     }
   }
-  
+
   return result.join('');
 }
 
-// Async version for large files
+// Asynchronously decodes the encoded string using the Huffman tree, reporting progress.
 export async function decodeAsync(
-  encoded: string, 
+  encoded: string,
   root: Node,
   onProgress?: (progress: number) => void
 ): Promise<string> {
   if (!encoded) return '';
-  
-  // Handle single character tree case
-  if (root.char && !root.left && !root.right) {
-    return root.char.repeat(encoded.length);
-  }
-  
+  if (root.char && !root.left && !root.right) return root.char.repeat(encoded.length);
+
   const result: string[] = [];
   let node = root;
-  const encodedLength = encoded.length;
-  const progressStep = Math.max(1000, Math.floor(encodedLength / 200)); // More frequent progress updates
-  
-  for (let i = 0; i < encodedLength; i++) {
-    const bit = encoded[i];
-    if (bit !== '0' && bit !== '1') {
-      throw new Error(`Invalid bit: ${bit}`);
-    }
-    
-    node = bit === '0' ? node.left! : node.right!;
-    
-    if (!node) {
-      throw new Error('Invalid encoded string: reached null node');
-    }
-    
+  const len = encoded.length;
+  const step = Math.max(1000, Math.floor(len / 200));
+
+  for (let i = 0; i < len; i++) {
+    node = encoded[i] === '0' ? node.left! : node.right!;
+    if (!node) throw new Error('Invalid encoded string');
     if (node.char) {
       result.push(node.char);
       node = root;
     }
-    
-    // Report progress and allow event loop to breathe more frequently
-    if (i % progressStep === 0) {
-      onProgress?.(Math.floor((i / encodedLength) * 100));
-      
-      if (i % (progressStep * 2) === 0) { // Reduced frequency for better performance
-        await new Promise(resolve => setTimeout(resolve, 0));
-      }
+    if (i % step === 0) {
+      onProgress?.(Math.floor((i / len) * 100));
+      if (i % (step * 2) === 0) await new Promise(r => setTimeout(r, 0));
     }
   }
-  
+
   onProgress?.(100);
   return result.join('');
 }

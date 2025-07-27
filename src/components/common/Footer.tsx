@@ -20,16 +20,16 @@ const Footer = () => {
 
                     {/* Links */}
                     <div className="flex flex-wrap gap-8">
-                        <Link href="/compress" className="text-gray-300 hover:text-white transition-colors">
+                        <Link href="/compression" className="text-gray-300 hover:text-white transition-colors">
                             Compress
                         </Link>
-                        <Link href="/decompress" className="text-gray-300 hover:text-white transition-colors">
+                        <Link href="/decompression" className="text-gray-300 hover:text-white transition-colors">
                             Decompress
                         </Link>
-                        <a href="/docs" className="text-gray-300 hover:text-white transition-colors">
+                        <Link href="/documentation" className="text-gray-300 hover:text-white transition-colors">
                             Docs
-                        </a>
-                        <a
+                        </Link>
+                        <Link
                             href="https://github.com/krishna-singha/text-compressor"
                             target="_blank"
                             rel="noopener noreferrer"
@@ -37,7 +37,7 @@ const Footer = () => {
                         >
                             <FiGithub className="w-4 h-4" />
                             <span>GitHub</span>
-                        </a>
+                        </Link>
                     </div>
                 </div>
 
@@ -45,14 +45,14 @@ const Footer = () => {
                 <div className="border-t border-gray-800 mt-8 pt-6 text-center">
                     <p className="text-gray-400 text-sm">
                         © 2025 Developed by{' '}
-                        <a
+                        <Link
                             href="https://github.com/krishna-singha"
                             target="_blank"
                             rel="noopener noreferrer"
                             className="text-emerald-400 hover:text-emerald-300 transition-colors"
                         >
                             Krishna Singha
-                        </a>
+                        </Link>
                     </p>
                 </div>
             </div>
