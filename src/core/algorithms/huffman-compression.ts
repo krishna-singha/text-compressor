@@ -45,7 +45,6 @@ export async function buildHuffmanTreeAsync(
   if (text.length === 1) return { char: text, freq: 1 };
 
   const freqMap = new Map<string, number>();
-  const totalChunks = Math.ceil(text.length / CHUNK_SIZE);
 
   for (let i = 0; i < text.length; i += CHUNK_SIZE) {
     for (const ch of text.slice(i, i + CHUNK_SIZE)) {
@@ -130,7 +129,6 @@ export async function encodeAsync(
 ): Promise<string> {
   if (!text) return '';
   const result: string[] = [];
-  const totalChunks = Math.ceil(text.length / CHUNK_SIZE);
 
   for (let i = 0; i < text.length; i += CHUNK_SIZE) {
     const chunkCodes: string[] = [];

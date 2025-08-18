@@ -41,16 +41,6 @@ export default function DecompressionForm() {
 
   const isLargeFile = useMemo(() => encodedInput.length > 50000, [encodedInput]);
 
-  const encodedBitInfo = useMemo(() => ({
-    bits: encodedInput.length,
-    loaded: encodedInput.length > 0,
-  }), [encodedInput]);
-
-  const recoveryKeyInfo = useMemo(() => ({
-    length: recoveryKey.length,
-    loaded: recoveryKey.length > 0,
-  }), [recoveryKey]);
-
   const handleCopy = useCallback((content: string, key: 'decoded' | 'key') => {
     navigator.clipboard.writeText(content);
     setIsCopied(key);
@@ -195,13 +185,22 @@ export default function DecompressionForm() {
   const handleDropEncoded = useCallback((e: DragEvent<HTMLDivElement>) => {
     e.preventDefault();
     const file = e.dataTransfer.files[0];
-    file?.name.endsWith('.huff') ? handleEncodedFile(file) : alert("Please drop a valid .huff file.");
+    if (file?.name.endsWith('.huff')) {
+      handleEncodedFile(file);
+    } else {
+      alert("Please drop a valid .huff file.");
+    }
+
   }, [handleEncodedFile]);
 
   const handleDropKey = useCallback((e: DragEvent<HTMLDivElement>) => {
     e.preventDefault();
     const file = e.dataTransfer.files[0];
-    file?.type === 'text/plain' ? handleKeyFile(file) : alert("Please drop a valid .txt file.");
+    if (file?.name.endsWith('.txt')) {
+      handleKeyFile(file);
+    } else {
+      alert("Please drop a valid .txt file.");
+    }
   }, [handleKeyFile]);
 
   const handleClearEncoded = useCallback(() => {
@@ -429,10 +428,10 @@ export default function DecompressionForm() {
               )}
             </div>
           ) : (
-            <>
+            <div className='flex items-center'>
               <FiUnlock className="mr-3 group-hover:scale-125 transition-transform" />
               Decompress Text
-            </>
+            </div>
           )}
         </button>
 

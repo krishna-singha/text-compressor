@@ -10,20 +10,56 @@ const LEVEL_HEIGHT = 80;
 const MIN_WIDTH = 300;
 
 // Position calculation
-function assignPositions(node: Node, depth = 0, xOff = { val: 0 }): PositionedNode {
+function assignPositions(
+  node: Node,
+  depth = 0,
+  xOff = { val: 0 }
+): PositionedNode {
+  const y = depth * LEVEL_HEIGHT + NODE_RADIUS + 10;
+
+  let positionedLeft: PositionedNode | undefined;
+  let positionedRight: PositionedNode | undefined;
+  let x: number;
+
   if (!node.left && !node.right) {
-    const x = xOff.val * 60 + 40;
-    const y = depth * LEVEL_HEIGHT + 40;
-    xOff.val += 1;
-    const { left, right, ...rest } = node;
-    return { ...rest, x, y };
+    // Leaf node → assign next available x
+    x = xOff.val * (NODE_RADIUS * 2 + 20) + NODE_RADIUS + 10;
+    positionedLeft = undefined;
+    positionedRight = undefined;
+    xOff.val++;
+  } else {
+    // Internal node → recursively assign children
+    if (node.left) {
+      positionedLeft = assignPositions(node.left, depth + 1, xOff);
+    }
+    if (node.right) {
+      positionedRight = assignPositions(node.right, depth + 1, xOff);
+    }
+
+    // Center above children
+    if (positionedLeft && positionedRight) {
+      x = (positionedLeft.x + positionedRight.x) / 2;
+    } else if (positionedLeft) {
+      x = positionedLeft.x;
+    } else if (positionedRight) {
+      x = positionedRight.x;
+    } else {
+      // fallback (shouldn’t happen)
+      x = xOff.val * (NODE_RADIUS * 2 + 20) + NODE_RADIUS + 10;
+      xOff.val++;
+    }
   }
-  const left = assignPositions(node.left!, depth + 1, xOff);
-  const right = assignPositions(node.right!, depth + 1, xOff);
-  const x = (left.x + right.x) / 2;
-  const y = depth * LEVEL_HEIGHT + 40;
-  return { ...node, x, y, left, right };
+
+  return {
+    ...node,
+    x,
+    y,
+    left: positionedLeft,
+    right: positionedRight,
+  };
 }
+
+
 
 const leafCount = (n: Node): number =>
   !n.left && !n.right ? 1 : (n.left ? leafCount(n.left) : 0) + (n.right ? leafCount(n.right) : 0);
@@ -74,6 +110,7 @@ const HuffmanTreeVisualization: React.FC<Props> = ({ root }) => {
     return () => window.removeEventListener('resize', handleResize);
   }, []);
 
+  // Removed unnecessary dependency "positionedRoot"
   const renderEdges = useCallback(
     (node: PositionedNode): JSX.Element[] => {
       const out: JSX.Element[] = [];
@@ -130,7 +167,7 @@ const HuffmanTreeVisualization: React.FC<Props> = ({ root }) => {
       walk(node);
       return out;
     },
-    [highlight, positionedRoot]
+    [highlight] // ✅ only depends on highlight
   );
 
   const renderNodes = useCallback(
@@ -182,7 +219,7 @@ const HuffmanTreeVisualization: React.FC<Props> = ({ root }) => {
       walk(node);
       return out;
     },
-    [highlight, positionedRoot]
+    [highlight, positionedRoot] // ✅ positionedRoot used here, so keep it
   );
 
   const edges = useMemo(() => renderEdges(positionedRoot), [renderEdges, positionedRoot]);
@@ -192,7 +229,10 @@ const HuffmanTreeVisualization: React.FC<Props> = ({ root }) => {
   const initY = (containerSize.height - svgDimensions.svgH) / 2;
 
   return (
-    <div ref={containerRef} className="mt-8 w-full h-[20rem] sm:h-[30rem] xl:h-[40rem] overflow-hidden rounded border bg-background-secondary flex justify-center items-center">
+    <div
+      ref={containerRef}
+      className="mt-8 w-full h-[20rem] sm:h-[30rem] xl:h-[40rem] overflow-hidden rounded border bg-background-secondary flex justify-center items-center"
+    >
       <TransformWrapper
         initialScale={1}
         minScale={0.3}
@@ -213,7 +253,6 @@ const HuffmanTreeVisualization: React.FC<Props> = ({ root }) => {
           </svg>
         </TransformComponent>
       </TransformWrapper>
-
     </div>
   );
 };

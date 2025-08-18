@@ -31,7 +31,7 @@ export default function CompressionSection() {
       title: "Download Results",
       desc: (
         <>
-          You'll receive two essential outputs: the compressed binary file (.huff) and an ultra-compact Base64-encoded recovery key.
+          You&apos;ll receive two essential outputs: the compressed binary file (.huff) and an ultra-compact Base64-encoded recovery key.
           The new binary format produces recovery keys that are 75% smaller than previous text-based formats.
           Download files individually or as a complete ZIP bundle for easy storage and sharing.
         </>

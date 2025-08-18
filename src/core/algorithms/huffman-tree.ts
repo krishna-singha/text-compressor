@@ -5,7 +5,6 @@ export function serializeTreeBinary(node: Node): Uint8Array {
   const result: number[] = [];
 
   const stack: Node[] = [node];
-  const visited = new Set<Node>();
 
   while (stack.length) {
     const current = stack.pop()!;
