@@ -29,15 +29,6 @@ const Footer = () => {
                         <Link href="/documentation" className="text-gray-300 hover:text-white transition-colors">
                             Docs
                         </Link>
-                        <Link
-                            href="https://github.com/krishna-singha/text-compressor"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="flex items-center space-x-2 text-gray-300 hover:text-white transition-colors"
-                        >
-                            <FiGithub className="w-4 h-4" />
-                            <span>GitHub</span>
-                        </Link>
                     </div>
                 </div>
 

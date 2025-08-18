@@ -35,10 +35,7 @@ export default function CompressionForm() {
   const [isUploadingFile, setIsUploadingFile] = useState(false);
 
   const cancelRef = useRef({ cancelled: false });
-
-  const cancelCompression = () => {
-    cancelRef.current.cancelled = true;
-  };
+  const cancelCompression = () => { cancelRef.current.cancelled = true; };
 
   const handleCopy = useCallback((payload: string, tag: 'encoded' | 'key') => {
     navigator.clipboard.writeText(payload);
@@ -47,7 +44,9 @@ export default function CompressionForm() {
   }, []);
 
   const handleDownload = useCallback((name: string, payload: string, binary = false) => {
-    const data = binary ? bitStringToUint8Array(payload).data : payload;
+    const data = binary
+      ? new Uint8Array(bitStringToUint8Array(payload).data)
+      : payload;
     const blob = new Blob([data], { type: binary ? 'application/octet-stream' : 'text/plain;charset=utf-8' });
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
@@ -71,7 +70,6 @@ export default function CompressionForm() {
 
     try {
       const isLargeFile = trimmedInput.length > 50000;
-
       const updateProgress = (base: number, factor: number) => (progress: number) => {
         if (cancelRef.current.cancelled) throw new Error('Cancelled');
         setLoadingProgress(base + Math.floor(progress * factor));
@@ -187,7 +185,6 @@ export default function CompressionForm() {
     setIsCopied(null);
     setIsUploaded(false);
     setFilename('');
-    setToUpload(false);
     setIsUploadingFile(false);
   }, []);
 
@@ -209,18 +206,17 @@ export default function CompressionForm() {
     return trimmed.length >= 10 && new Set(trimmed).size >= 2;
   }, [textInput]);
 
-
   return (
-    <>
-      <section className="w-full max-w-4xl">
-        <div className="card">
+    <div className="py-6 flex flex-col items-center w-full mx-auto">
+      <section className="max-w-4xl w-full">
+        <div className="bg-background-secondary border border-border-light rounded-[0.75rem] p-2 sm:p-6 md:p-8">
           <ToggleUploadButton heading="Input Text" type=".txt" toUpload={toUpload} onToggle={handleUploadToggle} />
           <div className="mt-6">
             {toUpload ? (
               <div
                 onDrop={handleDrop}
                 onDragOver={(e) => e.preventDefault()}
-                className="flex flex-col items-center justify-center h-64 p-8 rounded-xl border-2 border-dashed border-border-default hover:border-border-accent transition-all duration-300 group"
+                className="flex flex-col items-center justify-center h-64 sm:h-80 md:h-96 p-3 md:p-6 sm:p-8 rounded-xl border-2 border-dashed border-border-default hover:border-border-accent transition-all duration-300 w-full"
               >
                 {isUploadingFile ? (
                   <div className="flex flex-col items-center">
@@ -228,13 +224,13 @@ export default function CompressionForm() {
                     <p className="text-text-secondary text-sm">Reading file...</p>
                   </div>
                 ) : !isUploaded ? (
-                  <div className="text-center">
+                  <div className="text-center w-full">
                     <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-gradient-to-br from-emerald-500/20 to-blue-500/20 flex items-center justify-center">
                       <IoDocumentText className="w-8 h-8 text-text-accent" />
                     </div>
                     <p className="text-lg text-text-secondary mb-2">Drop your .txt file here</p>
                     <p className="text-sm text-text-quaternary mb-4">or</p>
-                    <label className="btn-base btn-primary cursor-pointer">
+                    <label className="btn-base btn-primary cursor-pointer inline-flex items-center justify-center">
                       <FiUpload className="mr-2" />
                       Browse Files
                       <input
@@ -246,16 +242,18 @@ export default function CompressionForm() {
                     </label>
                   </div>
                 ) : (
-                  <div className="flex items-center gap-4 p-4 bg-background-tertiary rounded-lg border border-border-default">
-                    <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-emerald-500 to-blue-500 flex items-center justify-center">
-                      <IoDocumentText className="w-5 h-5 text-white" />
+                  <div className="flex flex-row items-center sm:justify-between gap-4 p-2 md:p-4 bg-background-tertiary rounded-lg border border-border-default w-full max-w-fit">
+                    <div className="flex items-center gap-2 w-[calc(100%-3rem)]">
+                      <div className="w-6 h-6 md:w-10 md:h-10 rounded-lg bg-gradient-to-br from-emerald-500 to-blue-500 flex items-center justify-center">
+                        <IoDocumentText className="w-3 h-3 md:w-5 md:h-5 text-white" />
+                      </div>
+                      <div className="w-[calc(100%-2rem)]">
+                        <p className="text-sm font-medium text-text-primary truncate">{filename}</p>
+                        <p className="text-[0.5rem] sm:text-sm text-text-tertiary">{formatSize(textInput.length)} loaded</p>
+                      </div>
                     </div>
-                    <div className="flex-1">
-                      <p className="font-medium text-text-primary">{filename}</p>
-                      <p className="text-sm text-text-tertiary">{formatSize(textInput.length)} loaded</p>
-                    </div>
-                    <button onClick={handleClear} className="w-8 h-8 rounded-full bg-background-secondary hover:bg-red-500/20 flex items-center justify-center group">
-                      <IoClose className="w-5 h-5 text-text-tertiary group-hover:text-red-400" />
+                    <button onClick={handleClear} className="w-8 h-8 rounded-full bg-background-secondary hover:bg-red-500/20 flex items-center justify-center mt-2 sm:mt-0">
+                      <IoClose className="w-5 h-5 text-text-tertiary hover:text-red-400 cursor-pointer" />
                     </button>
                   </div>
                 )}
@@ -264,20 +262,20 @@ export default function CompressionForm() {
               <div className="space-y-4">
                 <label className="block text-sm font-medium text-text-secondary">Enter text to compress</label>
                 <DebouncedTextarea
-                  className="input-base resize-none h-64"
+                  className="input-base resize-none h-64 sm:h-72 md:h-80"
                   placeholder="Type or paste your text here (minimum 10 characters)..."
                   value={textInput}
                   onChange={setTextInput}
                   delay={500}
                 />
-                <div className="flex justify-between text-sm text-text-quaternary">
+                <div className="flex flex-col sm:flex-row justify-between text-sm text-text-quaternary">
                   <span>{formatSize(textInput.length)} ({textInput.length} chars)</span>
                   {isReadyToCompress ? (
-                    <span className="text-text-status-success flex items-center">
+                    <span className="text-text-status-success flex items-center mt-1 sm:mt-0">
                       <IoCheckmark className="mr-1" /> Ready for compression
                     </span>
                   ) : textInput.length > 0 ? (
-                    <span className="text-text-status-warning">
+                    <span className="text-text-status-warning mt-1 sm:mt-0">
                       {textInput.length < 10
                         ? `Need ${10 - textInput.length} more characters`
                         : 'Need more unique characters'}
@@ -290,14 +288,14 @@ export default function CompressionForm() {
         </div>
       </section>
 
-      <div className="mt-8 flex flex-col items-center">
+      <div className="mt-8 w-full flex justify-center">
         <button
           onClick={handleCompress}
           disabled={!isReadyToCompress || isLoading}
-          className="btn-base btn-primary text-lg px-12 py-4 rounded-xl disabled:opacity-50 disabled:cursor-not-allowed group relative overflow-hidden"
+          className="btn-base btn-primary text-lg rounded-xl disabled:opacity-50 disabled:cursor-not-allowed sm:w-auto flex items-center justify-center group relative overflow-hidden"
         >
           {isLoading ? (
-            <div className="flex flex-col items-center">
+            <div className="flex flex-col items-center w-full">
               <div className="flex items-center mb-2">
                 <div className="spinner mr-3" />
                 Compressing...
@@ -357,7 +355,7 @@ export default function CompressionForm() {
             color="text-pink-400"
           />
           <div className="flex justify-center">
-            <button onClick={handleZipDownload} className="btn-base btn-secondary flex items-center px-6 py-3 rounded-lg">
+            <button onClick={handleZipDownload} className="btn-base btn-secondary flex items-center rounded-lg">
               <FiArchive className="mr-2" />
               Download Complete Package (.zip)
             </button>
@@ -366,8 +364,10 @@ export default function CompressionForm() {
       )}
 
       {encodedOutput && recoveryKey && treeRoot && (
-        <LazyHuffmanTree root={treeRoot} />
+        <div className="w-full mt-8">
+          <LazyHuffmanTree root={treeRoot} />
+        </div>
       )}
-    </>
+    </div>
   );
 }

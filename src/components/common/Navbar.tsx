@@ -26,7 +26,10 @@ const Navbar = () => {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between items-center h-16">
           {/* Logo */}
-          <Link href="/" className="flex items-center space-x-3 group">
+          <Link
+            href="/"
+            className="flex items-center space-x-3 group custom-no-focus"
+          >
             <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-emerald-500 to-blue-500 flex items-center justify-center group-hover:scale-110 transition-transform">
               <FiZap className="w-5 h-5 text-white" />
             </div>
@@ -35,6 +38,7 @@ const Navbar = () => {
             </span>
           </Link>
 
+
           {/* Desktop Navigation */}
           <div className="hidden md:flex items-center space-x-1">
             {navItems.map((item) => (
@@ -42,8 +46,8 @@ const Navbar = () => {
                 key={item.title}
                 href={item.href}
                 className={`relative px-4 py-2 rounded-lg font-medium transition-all duration-200 ${isActiveLink(item.href)
-                    ? 'text-text-primary bg-background-tertiary'
-                    : 'text-text-tertiary hover:text-text-primary hover:bg-background-secondary'
+                  ? 'text-text-primary bg-background-tertiary'
+                  : 'text-text-tertiary hover:text-text-primary hover:bg-background-secondary'
                   }`}
               >
                 {item.title}
@@ -73,9 +77,8 @@ const Navbar = () => {
 
       {/* Mobile Menu */}
       <div
-        className={`md:hidden bg-background-secondary/90 backdrop-blur-lg border-t border-border-light overflow-hidden transition-all duration-300 ${
-          isOpen ? 'opacity-100' : 'opacity-0 h-0'
-        }`}
+        className={`md:hidden bg-background-secondary/90 backdrop-blur-lg border-t border-border-light overflow-hidden transition-all duration-300 ${isOpen ? 'opacity-100' : 'opacity-0 h-0'
+          }`}
         style={{ height: isOpen ? height : 0 }}
       >
         <div ref={contentRef} className="px-4 py-6 space-y-2">
@@ -85,8 +88,8 @@ const Navbar = () => {
                 href={item.href}
                 onClick={() => setIsOpen(false)}
                 className={`block px-4 py-3 rounded-lg font-medium transition-all duration-200 ${isActiveLink(item.href)
-                    ? 'text-text-primary bg-background-tertiary border border-emerald-500/20'
-                    : 'text-text-tertiary hover:text-text-primary hover:bg-background-tertiary'
+                  ? 'text-text-primary bg-background-tertiary border border-emerald-500/20'
+                  : 'text-text-tertiary hover:text-text-primary hover:bg-background-tertiary'
                   }`}
               >
                 {item.title}

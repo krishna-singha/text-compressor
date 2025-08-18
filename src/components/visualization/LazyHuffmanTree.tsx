@@ -22,11 +22,11 @@ export default function LazyHuffmanTree({ root }: LazyHuffmanTreeProps) {
 
   return (
     <div className="w-full mt-12 mb-8">
-      <div className="card">
+      <div className="xl:px-10">
         <h3 className="text-2xl font-bold gradient-text mb-6 text-center">
           Huffman Tree Visualization
         </h3>
-        <div className="overflow-x-auto flex justify-center">
+        <div className="flex justify-center w-full">
           <Suspense fallback={<LoadingSpinner />}>
             <HuffmanTreeVisualization root={root} />
           </Suspense>

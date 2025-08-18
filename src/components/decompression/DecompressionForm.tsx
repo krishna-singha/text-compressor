@@ -155,7 +155,7 @@ export default function DecompressionForm() {
       alert("Encoded file exceeds 100MB limit.");
       return;
     }
-    
+
     setIsUploadingEncoded(true);
     const reader = new FileReader();
     reader.onload = () => {
@@ -226,11 +226,11 @@ export default function DecompressionForm() {
 
 
   return (
-    <>
+    <div className="py-6 flex flex-col items-center w-full mx-auto">
       {/* Input Sections */}
-      <section className="w-full max-w-4xl space-y-8">
+      <section className="w-full space-y-8 mx-auto max-w-4xl">
         {/* Encoded Input Section */}
-        <div className="card">
+        <div className="bg-background-secondary border border-border-light rounded-[0.75rem] p-2 sm:p-6 md:p-8">
           <ToggleUploadButton
             heading="Huffman Bit-string"
             type=".huff"
@@ -265,7 +265,7 @@ export default function DecompressionForm() {
               <div
                 onDrop={handleDropEncoded}
                 onDragOver={(e: DragEvent<HTMLDivElement>) => e.preventDefault()}
-                className="flex flex-col items-center justify-center h-64 p-8 rounded-xl border-2 border-dashed border-border-default hover:border-border-accent transition-all duration-300 group"
+                className="flex flex-col items-center justify-center h-64 p-4 md:p-8 rounded-xl border-2 border-dashed border-border-default hover:border-border-accent transition-all duration-300 group"
               >
 
                 {isUploadingEncoded ? (
@@ -292,13 +292,15 @@ export default function DecompressionForm() {
                     </label>
                   </div>
                 ) : (
-                  <div className="flex items-center gap-4 p-4 bg-background-tertiary rounded-lg border border-border-default">
-                    <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-blue-500 to-purple-500 flex items-center justify-center">
-                      <FiFile className="w-5 h-5 text-white" />
-                    </div>
-                    <div className="flex-1">
-                      <p className="font-medium text-text-primary">{encodedFilename}</p>
-                      <p className="text-sm text-text-tertiary">Compressed file loaded</p>
+                  <div className="flex items-center gap-4 p-4 bg-background-tertiary rounded-lg border border-border-default w-full max-w-fit">
+                    <div className='flex items-center gap-2 w-[calc(100%-3rem)]'>
+                      <div className="w-6 h-6 md:w-10 md:h-10 rounded-lg bg-gradient-to-br from-blue-500 to-purple-500 flex items-center justify-center">
+                        <FiFile className="w-3 h-3 md:w-5 md:h-5 text-white" />
+                      </div>
+                      <div className="w-[calc(100%-2rem)]">
+                        <p className="text-sm font-medium text-text-primary truncate">{encodedFilename}</p>
+                        <p className="text-[0.5rem] sm:text-sm text-text-tertiary">Compressed file loaded</p>
+                      </div>
                     </div>
                     <button
                       onClick={handleClearEncoded}
@@ -314,7 +316,7 @@ export default function DecompressionForm() {
         </div>
 
         {/* Recovery Key Section */}
-        <div className="card">
+        <div className="bg-background-secondary border border-border-light rounded-[0.75rem] p-2 sm:p-6 md:p-8">
           <ToggleUploadButton
             heading="Recovery Key"
             type=".txt"
@@ -354,7 +356,7 @@ export default function DecompressionForm() {
               <div
                 onDrop={handleDropKey}
                 onDragOver={(e: DragEvent<HTMLDivElement>) => e.preventDefault()}
-                className="flex flex-col items-center justify-center h-64 p-8 rounded-xl border-2 border-dashed border-border-default hover:border-border-accent transition-all duration-300 group"
+                className="flex flex-col items-center justify-center h-64 p-4 md:p-8 rounded-xl border-2 border-dashed border-border-default hover:border-border-accent transition-all duration-300 group"
               >
                 {!isUploadedKey ? (
                   <div className="text-center">
@@ -375,13 +377,15 @@ export default function DecompressionForm() {
                     </label>
                   </div>
                 ) : (
-                  <div className="flex items-center gap-4 p-4 bg-background-tertiary rounded-lg border border-border-default">
-                    <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-emerald-500 to-cyan-500 flex items-center justify-center">
-                      <FiKey className="w-5 h-5 text-white" />
-                    </div>
-                    <div className="flex-1">
-                      <p className="font-medium text-text-primary">{keyFilename}</p>
-                      <p className="text-sm text-text-tertiary">Recovery key loaded</p>
+                  <div className="flex items-center gap-4 p-4 bg-background-tertiary rounded-lg border border-border-default w-full max-w-fit">
+                    <div className='flex items-center gap-2 w-[calc(100%-3rem)]'>
+                      <div className="w-6 h-6 md:w-10 md:h-10 rounded-lg bg-gradient-to-br from-emerald-500 to-cyan-500 flex items-center justify-center">
+                        <FiKey className="w-3 h-3 md:w-5 md:h-5 text-white" />
+                      </div>
+                      <div className="w-[calc(100%-2rem)]">
+                        <p className="text-sm font-medium text-text-primary truncate">{keyFilename}</p>
+                        <p className="text-[0.5rem] sm:text-sm text-text-tertiary">Recovery key loaded</p>
+                      </div>
                     </div>
                     <button
                       onClick={handleClearKey}
@@ -462,6 +466,6 @@ export default function DecompressionForm() {
       {decodedOutput && treeRoot && (
         <LazyHuffmanTree root={treeRoot} />
       )}
-    </>
+    </div>
   );
 }

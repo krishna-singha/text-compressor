@@ -9,7 +9,7 @@ export default function NotFound() {
         <div className="absolute bottom-1/4 left-1/3 w-64 h-64 bg-gradient-to-tr from-purple-500/5 to-pink-500/5 rounded-full blur-3xl animate-pulse-soft" style={{ animationDelay: '1.5s' }} />
       </div>
 
-      <div className="relative z-10 text-center px-6 max-w-4xl mx-auto">
+      <div className="relative z-10 text-center px-6 py-8 max-w-4xl mx-auto">
         {/* 404 Animation */}
         <div className="mb-8">
           <div className="text-9xl md:text-[12rem] font-extrabold tracking-tighter mb-4">

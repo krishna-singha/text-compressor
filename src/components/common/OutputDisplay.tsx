@@ -15,37 +15,45 @@ const OutputBlock = ({
 }: OutputBlockType) => {
   const isLargeContent = content.length > 50000;
   
-  // Calculate actual byte size - try binary conversion for compressed data, fallback to text encoding
   const actualByteSize = useMemo(() => {
-    if (content.length > 100 && /^[01]+$/.test(content)) {
-      try {
-        return bitStringToUint8Array(content).length;
-      } catch {
-        console.warn('Failed to convert content to binary, using text encoding instead.');
-      }
+  if (/^[01]+$/.test(content)) {
+    // Binary string case (any length)
+    try {
+      return bitStringToUint8Array(content).data.length;
+    } catch {
+      console.warn("Failed to convert content to binary, using text encoding instead.");
     }
-    return new TextEncoder().encode(content).length;
-  }, [content]);
+  }
+
+  // Fallback: treat as normal text
+  return new TextEncoder().encode(content).length;
+}, [content]);
+
+
   return (
-    <div className="w-full card overflow-hidden">
+    <div className="w-full overflow-hidden rounded-lg shadow-sm bg-background-secondary">
+      
       {/* Header */}
-      <div className="flex items-center justify-between p-4 bg-background-tertiary border-b border-border-light">
-        <h2 className="text-lg font-semibold text-text-primary flex items-center">
-          <div className={`w-3 h-3 rounded-full mr-3 ${color.includes('emerald') ? 'bg-emerald-500' : 'bg-pink-500'}`} />
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between p-4 bg-background-tertiary border-b border-border-light gap-2">
+        <h2 className="text-base sm:text-lg font-semibold text-text-primary flex items-center gap-2 flex-wrap sm:flex-nowrap">
+          <div
+            className={`w-3 h-3 rounded-full ${color.includes('emerald') ? 'bg-emerald-500' : 'bg-pink-500'}`}
+          />
           {title}
         </h2>
 
-        <div className="flex gap-2">
-          {/* Hide copy button for large content to prevent browser issues */}
+        <div className="flex gap-3 flex-nowrap">
           {!isLargeContent && (
             <button
               type="button"
               aria-label="Copy to clipboard"
               onClick={onCopy}
-              className={`btn-base px-3 py-2 text-sm rounded-lg transition-all hover:scale-105 active:scale-95 ${isCopied
+              className={`btn-base rounded-lg transition-all hover:scale-105 active:scale-95
+                ${isCopied
                   ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30'
                   : 'bg-background-secondary hover:bg-background-quaternary text-text-tertiary hover:text-text-primary border border-border-default'
-                }`}
+                } 
+                px-2 py-1 text-xs sm:px-3 sm:py-2 sm:text-sm flex items-center`}
             >
               {isCopied ? (
                 <>
@@ -62,7 +70,7 @@ const OutputBlock = ({
           )}
 
           {isLargeContent && (
-            <div className="text-sm text-text-tertiary bg-background-secondary px-3 py-2 rounded-lg border border-border-default">
+            <div className="text-xs sm:text-sm text-text-tertiary bg-background-secondary px-2 py-1 rounded-lg border border-border-default whitespace-nowrap">
               Too large to copy ({formatSize(actualByteSize)})
             </div>
           )}
@@ -71,7 +79,7 @@ const OutputBlock = ({
             type="button"
             aria-label="Download content"
             onClick={onDownload}
-            className="btn-base btn-secondary px-3 py-2 text-sm hover:scale-105 active:scale-95 transition-transform"
+            className="btn-base btn-secondary px-2 py-1 sm:px-3 sm:py-2 text-xs sm:text-sm hover:scale-105 active:scale-95 transition-transform flex items-center"
           >
             <FiDownload className="w-4 h-4 mr-1" />
             Download
@@ -81,7 +89,7 @@ const OutputBlock = ({
 
       {/* Content */}
       <div className="relative">
-        <div className="p-4 bg-background-elevated-secondary max-h-80 overflow-y-auto scrollbar-thin scrollbar-thumb-border-heavy scrollbar-track-transparent">
+        <div className="p-4 bg-background-elevated-secondary max-h-80 sm:max-h-96 overflow-y-auto scrollbar-thin scrollbar-thumb-border-heavy scrollbar-track-transparent">
           <VirtualizedText 
             content={content}
             className={color}
@@ -89,16 +97,13 @@ const OutputBlock = ({
           />
         </div>
 
-        {/* Fade gradient at bottom when scrollable */}
         <div className="absolute bottom-0 left-0 right-0 h-8 bg-gradient-to-t from-background-elevated-secondary to-transparent pointer-events-none" />
       </div>
 
-      {/* Footer with content stats */}
-      <div className="px-4 py-2 bg-background-tertiary border-t border-border-light">
-        <div className="flex justify-between items-center text-xs text-text-quaternary">
-          <span>{content.length.toLocaleString()} characters</span>
-          <span>{formatSize(actualByteSize)} actual size</span>
-        </div>
+      {/* Footer */}
+      <div className="px-4 py-2 bg-background-tertiary border-t border-border-light text-xs sm:text-sm text-text-quaternary flex flex-row justify-between gap-1 sm:gap-0">
+        <span>{content.length.toLocaleString()} characters</span>
+        <span>{formatSize(actualByteSize)} actual size</span>
       </div>
     </div>
   );
